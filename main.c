@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -7,10 +8,12 @@
 #include "constants.h"
 
 int main(int argc, char **argv){
+	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR>
 	DataCenter dc;
 	datacenter_init(&dc);
 
-	if (argc != 5) {
+	// alter this part
+	if (argc != 5) { // needs to receive 5 arguments + cloudIST (argc != 6)
     fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus>\n", argv[0]);
     return 1;
   }
@@ -19,6 +22,7 @@ int main(int argc, char **argv){
 	size_t ram;
 	size_t disk;
 	double cpu;
+	// char input_dir[MAX_PATH_SIZE];
 
 	if (parse_size_t_arg(argv[1], &servers) != 0 ||
 			parse_size_t_arg(argv[2], &ram) != 0 ||
