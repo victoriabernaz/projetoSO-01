@@ -22,13 +22,14 @@ int main(int argc, char **argv){
 	size_t ram;
 	size_t disk;
 	double cpu;
-	// char input_dir[MAX_PATH_SIZE];
+	// char input_dir[MAX_PATH_SIZE]; not sure tho
 
-	if (parse_size_t_arg(argv[1], &servers) != 0 ||
+	if (parse_size_t_arg(argv[1], &servers) != 0 || 
 			parse_size_t_arg(argv[2], &ram) != 0 ||
 			parse_size_t_arg(argv[3], &disk) != 0 ||
-			parse_double_arg(argv[4], &cpu) != 0) {
-		fprintf(stderr, "Invalid command line arguments.\n");
+			parse_double_arg(argv[4], &cpu) != 0
+			/* parse input_dir(argv[5], &input_dir)*/) {
+		fprintf(stderr, "Invalid command line arguments.\n"); 
 		return 1;
 	}
 
