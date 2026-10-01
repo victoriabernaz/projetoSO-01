@@ -32,7 +32,12 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
-	/* printf("the input dir is: %s\n", input_dir); */
+	/* printf("the input dir is: %s\n", input_dir); //test */
+
+	if(read_input_files(input_dir, &dc) != 0){
+		fprintf(stderr, "Failed to read input files.\n");
+		return 1;
+	}
 
 	Resources resources = {
     .ram = ram,
