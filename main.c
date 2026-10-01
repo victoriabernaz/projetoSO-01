@@ -33,6 +33,8 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
+	printf("the input dir is: %s\n", input_dir);
+
 	Resources resources = {
     .ram = ram,
     .disk = disk,

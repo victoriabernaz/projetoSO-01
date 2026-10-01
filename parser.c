@@ -442,10 +442,10 @@ int parse_wait(int fd, unsigned int *delay){
   return 0;
 }
 
-int parse_string_arg(const char *string, char *output, size_t size){
-  if (strlen(string) >= size) {
+int parse_string_arg(const char *str, char *out, size_t size){
+  if (strlen(str) >= size || str == NULL || str[0] == '\0' || str[0] == '-'){
     return 1;
   }
-  strcpy(output, string);
+  strcpy(out, str);
   return 0;
 }
