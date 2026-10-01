@@ -95,4 +95,18 @@ int parse_execute(int fd, char *id);
  */
 int parse_wait(int fd, unsigned int *delay);
 
+/**
+*
+* Parses the given null-terminated string as a const char.
+* The conversion succeeds only if the entire string is consumed and no
+* overflow or conversion error occurs.
+*
+* @param str Null-terminated string to convert.
+* @param out Pointer where the converted value will be stored.
+* @param size Maximum size of the string to convert.
+*
+* @return 0 on success.
+* @return 1 on error.
+*/
+int parse_string_arg(const char *str, char *out, size_t size);
 #endif // PARSER__H
