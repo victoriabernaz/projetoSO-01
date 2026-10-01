@@ -441,3 +441,11 @@ int parse_wait(int fd, unsigned int *delay){
   *delay = (unsigned int)tmp;
   return 0;
 }
+
+int parse_string_arg(const char *string, char *output, size_t size){
+  if (strlen(string) >= size) {
+    return 1;
+  }
+  strcpy(output, string);
+  return 0;
+}
