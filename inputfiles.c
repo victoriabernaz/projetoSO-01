@@ -37,5 +37,6 @@ int valid_extension(const char *fname){
 }
 
 int organize_files(struct dirent *files, int num_files){
+    /* Implementation for organizing files */
     return 0;
 }
