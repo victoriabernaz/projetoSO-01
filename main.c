@@ -28,17 +28,17 @@ int main(int argc, char **argv){
 			parse_size_t_arg(argv[3], &disk) != 0 ||
 			parse_double_arg(argv[4], &cpu) != 0 ||
 			parse_string_arg(argv[5], input_dir, MAX_PATH_SIZE) != 0) {
-			/* we need to still make the input_dir parse function */
 		fprintf(stderr, "Invalid command line arguments.\n"); 
 		return 1;
 	}
 
-	printf("the input dir is: %s\n", input_dir);
+	/* printf("the input dir is: %s\n", input_dir); */
 
 	Resources resources = {
     .ram = ram,
     .disk = disk,
     .cpu = cpu
+	/* don't need to add input_dir because it's not part of the resources */
 	};
 
 	if(datacenter_configure(&dc, servers, &resources) != 0){
