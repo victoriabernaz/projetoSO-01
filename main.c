@@ -12,8 +12,7 @@ int main(int argc, char **argv){
 	DataCenter dc;
 	datacenter_init(&dc);
 
-	// alter this part
-	if (argc != 5) { // needs to receive 5 arguments + cloudIST (argc != 6)
+	if (argc != 6) { // needs to receive 5 arguments + cloudIST (argc != 6)
     fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus>\n", argv[0]);
     return 1;
   }
@@ -22,13 +21,14 @@ int main(int argc, char **argv){
 	size_t ram;
 	size_t disk;
 	double cpu;
-	// char input_dir[MAX_PATH_SIZE]; not sure tho
+	char input_dir[MAX_PATH_SIZE];
 
 	if (parse_size_t_arg(argv[1], &servers) != 0 || 
 			parse_size_t_arg(argv[2], &ram) != 0 ||
 			parse_size_t_arg(argv[3], &disk) != 0 ||
-			parse_double_arg(argv[4], &cpu) != 0
-			/* parse input_dir(argv[5], &input_dir)*/) {
+			parse_double_arg(argv[4], &cpu) != 0 ||
+			parse_string_arg(argv[5], input_dir, MAX_PATH_SIZE) != 0) {
+			/* we need to still make the input_dir parse function */
 		fprintf(stderr, "Invalid command line arguments.\n"); 
 		return 1;
 	}
