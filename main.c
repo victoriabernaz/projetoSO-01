@@ -6,6 +6,7 @@
 #include "parser.h"
 #include "datacenter.h"
 #include "constants.h"
+#include "inputfiles.h"
 
 int main(int argc, char **argv){
 	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR>
@@ -34,7 +35,8 @@ int main(int argc, char **argv){
 
 	/* printf("the input dir is: %s\n", input_dir); //test */
 
-	if(read_input_files(input_dir, &dc) != 0){
+	if(read_input_files(input_dir) != 0){
+		/* vale a pena imprimir novamente que deu erro? */
 		fprintf(stderr, "Failed to read input files.\n");
 		return 1;
 	}
