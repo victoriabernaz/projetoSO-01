@@ -54,6 +54,8 @@ int main(int argc, char **argv){
 	}
 
 	for (int i = 0; i < num_files; i++){
+		// abre um ficheiro e procura uma linha de comando que não seja vazia ou comece por #
+		// guarda o fd desse ficheiro com a linha válida e passa para o switch
 		while(1){
 			switch (get_next_command(STDIN_FILENO)){
 				case CMD_DEFINE: {
