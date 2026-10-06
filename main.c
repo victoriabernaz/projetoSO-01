@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 #include "parser.h"
 #include "datacenter.h"
@@ -56,8 +57,16 @@ int main(int argc, char **argv){
 	for (int i = 0; i < num_files; i++){
 		// abre um ficheiro e procura uma linha de comando que não seja vazia ou comece por #
 		// guarda o fd desse ficheiro com a linha válida e passa para o switch
+		int fd = open(files[i]->d_name, O_RDONLY);
+		if (fd < 0){
+			fprint(stderr, "Failed to open input file %s\n", files[i]->d_name);
+			continue;
+		}
+
+		// agora temos que ler o conteúdo do ficheiro para o switch
+
 		while(1){
-			switch (get_next_command(STDIN_FILENO)){
+			switch (get_next_command(fd)){
 				case CMD_DEFINE: {
 					VMType vmtype;
 
