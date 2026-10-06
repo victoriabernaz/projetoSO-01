@@ -5,11 +5,11 @@
 ```
 ### 2- ver que ficheiros há na diretoria
 ```diff
-! Em processo
++ Já fizemos
 ```
 ### 3- ordenar por ordem alfabética
 ```diff
-- Falta fazer
++ Já fizemos 
 ```
 ### 4- processar cada um dos ficheiros
 ```diff
