@@ -15,19 +15,19 @@
  * 
  * @return 0 on success, 1 on failure.
  */
-int read_input_files(const char *input_dir){
+struct dirent **read_input_files(const char *input_dir, int *num_files){
     DIR *dirp = opendir(input_dir);
     struct dirent *dp; 
+    struct dirent **files = NULL; // files is an array of pointers to struct dirent
+    int i = 0;
+    int capacity = 0;
 
     if (dirp == NULL){
         /* the directory is not accessible*/
         errMsg("opendir failed on '%s'", input_dir);
-        return 1;
+        return NULL;
     }
 
-    struct dirent **files = NULL;
-    int i = 0;
-    int capacity = 0;
     while(1){
         errno = 0;
         dp = readdir(dirp);
@@ -57,24 +57,29 @@ int read_input_files(const char *input_dir){
     }
 
     closedir(dirp);
+    dirp = NULL;
 
-    if (i > 0 &&organize_files(files, i) != 0){
+    if (i > 0 && organize_files(files, i) != 0){
         errMsg("Failed to organize files");
-        for (int j = 0; j < i; j++) free(files[j]);
-        free(files);
-        return 1;
+        goto fail;
     }
 
-    for (int j = 0; j < i; j++) free(files[j]);
-    free(files);
-    return 0;
+    *num_files = i;
+    return files;
 
     fail:
         errMsg("Failed to read input files from '%s'", input_dir);
-        closedir(dirp);
+        if (dirp != NULL) closedir(dirp);
         for (int j = 0; j < i; j++) free(files[j]);
         free(files);
-        return 1;
+        *num_files = 0;
+        return NULL;
+}
+
+void free_input_files(struct dirent **files, int num_files){
+    if (files == NULL) return;
+    for (int i = 0; i < num_files; i++) free(files[i]);
+    free(files);
 }
 
 /**

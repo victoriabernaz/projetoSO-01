@@ -3,13 +3,8 @@
 
 #include <dirent.h>
 
-/**
- * Reads all valid configuration files from the specified directory.
- * 
- * @param input_dir The directory containing the input files.
- * 
- * @return 0 on success, 1 on failure.
- */
-int read_input_files(const char *input_dir); // ver se separamos em pedacinhos mais pequenos
+struct dirent **read_input_files(const char *input_dir, int *num_files); // ver se separamos em pedacinhos mais pequenos
+
+void free_input_files(struct dirent **files, int num_files);
 
 #endif // INPUTFILES_H
