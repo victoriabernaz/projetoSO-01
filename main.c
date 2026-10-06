@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <fcntl.h>
 
@@ -40,7 +41,6 @@ int main(int argc, char **argv){
 		fprintf(stderr, "Failed to read input files.\n");
 		return 1;
 	}
-	free_input_files(files, num_files);
 
 	Resources resources = {
     .ram = ram,
@@ -57,9 +57,22 @@ int main(int argc, char **argv){
 	for (int i = 0; i < num_files; i++){
 		// abre um ficheiro e procura uma linha de comando que não seja vazia ou comece por #
 		// guarda o fd desse ficheiro com a linha válida e passa para o switch
+		char path[MAX_PATH_SIZE];
+		// size_t: tamanho em bytes
+		size_t dir_len = strlen(input_dir);
+		size_t name_len = strlen(files[i]->d_name);
+		//2: '/' e '\0'
+		if(dir_len+name_len + 2 > sizeof(path)){
+			fprintf(stderr, "Path too long\n");
+			continue;
+		}
+		strcpy(path, input_dir);
+		//escrever depois do '\0'
+		strcat(path, "/");
+		strcat(path, files[i]->d_name);
 		int fd = open(files[i]->d_name, O_RDONLY);
 		if (fd < 0){
-			fprint(stderr, "Failed to open input file %s\n", files[i]->d_name);
+			fprintf(stderr, "Failed to open input file %s\n", files[i]->d_name);
 			continue;
 		}
 
@@ -70,7 +83,7 @@ int main(int argc, char **argv){
 				case CMD_DEFINE: {
 					VMType vmtype;
 
-					if (parse_define(STDIN_FILENO, &vmtype) != 0) {
+					if (parse_define(fd, &vmtype) != 0) {
 						fprintf(stderr, "Invalid define command. See H (help) for usage.\n");
 						continue;
 					}
@@ -88,7 +101,7 @@ int main(int argc, char **argv){
 				case CMD_RESERVE: {
 					Reservation reservation = {0};
 
-					size_t num_items = parse_reserve(STDIN_FILENO, &reservation, MAX_RESERVATIONS_ITEMS);
+					size_t num_items = parse_reserve(fd, &reservation, MAX_RESERVATIONS_ITEMS);
 
 					if (num_items == 0) {
 						fprintf(stderr, "Invalid reserve command. See H (help) for usage.\n");
@@ -108,7 +121,7 @@ int main(int argc, char **argv){
 				case CMD_EXECUTE:
 					char id[MAX_STRING_SIZE];
 
-					if(parse_execute(STDIN_FILENO, id) != 0){
+					if(parse_execute(fd, id) != 0){
 						fprintf(stderr, "Invalid execute command. See H (help) for usage.\n");
 						continue;
 					}
@@ -133,7 +146,7 @@ int main(int argc, char **argv){
 				case CMD_WAIT:
 					unsigned int delay;
 
-					if(parse_wait(STDIN_FILENO, &delay) != 0){
+					if(parse_wait(fd, &delay) != 0){
 						fprintf(stderr, "Invalid wait command. See H (help) for usage.\n");
 						continue;
 					}
@@ -162,9 +175,15 @@ int main(int argc, char **argv){
 					break;
 
 				case EOC:
+					/*done = 1;
+					  break;
+					--- o resto depois do for??
+					*/
 					datacenter_destroy(&dc);
 					return 0;
 			}
 		}
+		close(fd);		
     }
+	free_input_files(files, num_files);
 }
