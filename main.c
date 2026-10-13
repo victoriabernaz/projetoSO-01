@@ -70,15 +70,16 @@ int main(int argc, char **argv){
 		//escrever depois do '\0'
 		strcat(path, "/");
 		strcat(path, files[i]->d_name);
-		int fd = open(files[i]->d_name, O_RDONLY);
+		int fd = open(path, O_RDONLY);
 		if (fd < 0){
-			fprintf(stderr, "Failed to open input file %s\n", files[i]->d_name);
+			fprintf(stderr, "Failed to open input file %s\n", path);
 			continue;
 		}
 
 		// agora temos que ler o conteúdo do ficheiro para o switch
 
-		while(1){
+		int done = 0;
+		while(!done){
 			switch (get_next_command(fd)){
 				case CMD_DEFINE: {
 					VMType vmtype;
@@ -118,7 +119,7 @@ int main(int argc, char **argv){
 					break;
 				}
 
-				case CMD_EXECUTE:
+				case CMD_EXECUTE: {
 					char id[MAX_STRING_SIZE];
 
 					if(parse_execute(fd, id) != 0){
@@ -134,6 +135,7 @@ int main(int argc, char **argv){
 					printf("Finished reservation execution!\n");
 
 					break;
+				}
 
 				case CMD_LIST:
 					if (datacenter_list(&dc) != 0) {
@@ -143,13 +145,14 @@ int main(int argc, char **argv){
 
 					break;
 
-				case CMD_WAIT:
+				case CMD_WAIT: {
 					unsigned int delay;
 
 					if(parse_wait(fd, &delay) != 0){
 						fprintf(stderr, "Invalid wait command. See H (help) for usage.\n");
 						continue;
 					}
+				}
 
 					datacenter_wait(delay);
 					break;
@@ -175,15 +178,13 @@ int main(int argc, char **argv){
 					break;
 
 				case EOC:
-					/*done = 1;
-					  break;
-					--- o resto depois do for??
-					*/
-					datacenter_destroy(&dc);
-					return 0;
-			}
+					done = 1;
+					break;
+					
 		}
 		close(fd);		
     }
 	free_input_files(files, num_files);
+	datacenter_destroy(&dc);
+	return 0;
 }

@@ -6,6 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+static int valid_extension(const char *fname);
+static int compare_dirent(const void *a, const void *b);
+static int organize_files(struct dirent **files, int num_files);
+
 /* convém entretanto encurtar read_input_files() */
 
 /**
