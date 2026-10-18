@@ -13,5 +13,19 @@
 ```
 ### 4- processar cada um dos ficheiros
 ```diff
-- Falta fazer
+! Está???? idk
+```
+
+# Ex2
+### 1- acabar spawn_all_vms
+```diff
+- Falta
+```
+### 2- libertar recursos assim que cada VM termina (pedido no enunciado)
+```diff
+- Falta
+```
+### 3- completar datacenter_utils.h
+```diff
+- Falta
 ```

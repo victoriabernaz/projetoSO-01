@@ -238,31 +238,74 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 	dc->num_reservations--;
 }
 
-void spawn_vm_child(VM *vm) {
-	(void)vm; // To avoid warning.
+void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
+	struct rlimit lim;
 
-	// TODO: Limit RAM, DISK and use exec with cpulimit.
+	// para limitar a memória 2^30=1GB, ram vem em GB, função recebe bytes
+	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
+	setrlimit(RLIMIT_AS, &lim); 
 
-	fprintf(stderr, "VM execution not implemented in base version.\n");
+	//limitar o tamanho máximo de cada ficheiro que o processo escreve
+	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
+	setrlimit(RLIMIT_FSIZE, &lim);
+
+	if (chdir(vm_dir) != 0) _exit(1);
+
+	char cpu_str[32];
+	//converte o nº em texto e limita a qtd max de bytes guardados
+	snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
+
+	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", vm->type->exec_path, (char *)NULL);
+
+	_exit(1);
 }
 
-int spawn_all_vms(Reservation *res) {
+int spawn_all_vms(DataCenter *dc, Reservation *res) {
 	for (size_t i = 0; i < res->num_vms; i++) {
 		VM *vm = res->vms[i];
 
-		// TODO: Implement fork code. Set VM PID and update VM state to running.
+		char vm_dir[MAX_PATH_SIZE];
+    	snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST/%s/%s", res->id, vm->id);
 
-		spawn_vm_child(vm);
+/* o que falta aqui (Ex1 + Ex2)
+ *
+ *  1. Includes novos no topo: <dirent.h> <errno.h> <fcntl.h> <sys/stat.h>
+ *  2. Antes do spawn_all_vms, escrever 3 auxiliares:
+ *        make_dir()  -> mkdir, ignorando EEXIST
+ *        copy_file() -> open/read/write em ciclo (write pode ser parcial)
+ *        copy_dir()  -> opendir/readdir + stat; recursiva nas subpastas
+ *  3. No início de spawn_all_vms: criar /tmp/CloudIST e /tmp/CloudIST/<reserva>
+ *  4. Em cada VM: copy_dir(input_folder, vm_dir) ANTES do fork (no pai),
+ *     senão o chdir do filho falha
+ *  5. cpu_percent com casts: ... * (double)dc->num_servers * 100.0
+ *  6. fork(): filho chama spawn_vm_child (nunca volta);
+ *     pai guarda vm->pid e vm->state = VM_STATE_RUNNING (sem esperar!)
+ *  7. Assinaturas atualizadas em datacenter_utils.h e chamada em
+ *     datacenter.c: spawn_all_vms(dc, res)
+ */
 
-	}
+    	double cpu_percent = vm->type->required.cpu / vm->server->total.cpu * (double)dc->num_servers * 100.0;
+
+    	pid_t pid = fork();
+    	if (pid < 0) {
+      		perror("fork");
+      		return 1;
+   		}
+    	if (pid == 0) {
+      		spawn_vm_child(vm, vm_dir, cpu_percent);
+    	}
+
+    	vm->pid = pid;
+    	vm->state = VM_STATE_RUNNING;
+  	}
 
 	return 0;
 }
 
 void wait_for_all_vms(Reservation *res) {
 	for (size_t i = 0; i < res->num_vms; i++) {
-		// TODO: IMPLEMENT WAITING FOR VM
-
+		int status;
+    	waitpid(res->vms[i]->pid, &status, 0);
 		res->vms[i]->state = VM_STATE_TERMINATED;
 	}
 }

@@ -28,7 +28,7 @@ struct dirent **read_input_files(const char *input_dir, int *num_files){
 
     if (dirp == NULL){
         /* the directory is not accessible*/
-        errMsg("opendir failed on '%s'", input_dir);
+        fprintf(stderr, "opendir failed on '%s'\n", input_dir);
         return NULL;
     }
 
@@ -42,7 +42,7 @@ struct dirent **read_input_files(const char *input_dir, int *num_files){
         if (i == capacity){
             /* If the array is full, doubles the capacity*/
             capacity = capacity ? capacity * 2 : 16;
-            struct dirent **temporary = realloc(files, capacity * sizeof(struct dirent *));
+            struct dirent **temporary = realloc(files, (size_t)capacity * sizeof(struct dirent *));
             if (temporary == NULL) goto fail;
             files = temporary;
         }
@@ -56,7 +56,7 @@ struct dirent **read_input_files(const char *input_dir, int *num_files){
 
     if (errno != 0){
         /* readdir failed */
-        errMsg("readdir failed on '%s'", input_dir);
+        fprintf(stderr, "readdir failed on '%s'\n", input_dir);
         goto fail;
     }
 
@@ -64,7 +64,7 @@ struct dirent **read_input_files(const char *input_dir, int *num_files){
     dirp = NULL;
 
     if (i > 0 && organize_files(files, i) != 0){
-        errMsg("Failed to organize files");
+        fprintf(stderr, "Failed to organize files\n");
         goto fail;
     }
 
@@ -72,7 +72,7 @@ struct dirent **read_input_files(const char *input_dir, int *num_files){
     return files;
 
     fail:
-        errMsg("Failed to read input files from '%s'", input_dir);
+        fprintf(stderr, "Failed to read input files from '%s'\n", input_dir);
         if (dirp != NULL) closedir(dirp);
         for (int j = 0; j < i; j++) free(files[j]);
         free(files);
@@ -132,6 +132,6 @@ static int organize_files(struct dirent **files, int num_files){
     /* uses quicksort to organize the files */
     if (files == NULL || num_files <= 0) return 1;
 
-    qsort(files, num_files, sizeof(struct dirent *), compare_dirent);
+    qsort(files, (size_t)num_files, sizeof(struct dirent *), compare_dirent);
     return 0;
 }

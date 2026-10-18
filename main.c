@@ -152,10 +152,10 @@ int main(int argc, char **argv){
 						fprintf(stderr, "Invalid wait command. See H (help) for usage.\n");
 						continue;
 					}
-				}
 
 					datacenter_wait(delay);
 					break;
+				}
 
 				case CMD_INVALID:
 					fprintf(stderr, "Invalid Command. See H (help) for usage.\n");
@@ -187,4 +187,5 @@ int main(int argc, char **argv){
 	free_input_files(files, num_files);
 	datacenter_destroy(&dc);
 	return 0;
+	}
 }
