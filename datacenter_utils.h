@@ -77,6 +77,8 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation);
  * (either execs successfully or calls exit(1) on failure).
  *
  * @param vm Pointer to the VM being spawned.
+ * @param vm_dir Pointer to a VM directory.
+ * @param cpu_percent Percentage of cpu used. 
  */
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent);
 
@@ -84,6 +86,7 @@ void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent);
  * Forks one child per VM in the reservation, calling spawn_vm_child()
  * in each child and recording the pid/state in the parent.
  *
+ * @param dc Pointer to a Data Center.
  * @param res Pointer to the Reservation whose VMs should be spawned.
  *
  * @return 0 on success.
