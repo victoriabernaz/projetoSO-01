@@ -243,6 +243,7 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 }
 
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
+	// rever isto para entender melhor
 	struct rlimit lim;
 
 	// para limitar a memória 2^30=1GB, ram vem em GB, função recebe bytes
@@ -265,6 +266,8 @@ void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
 }
 
 int make_dir(const char *vmdir){
+	// adicionado
+
     if (mkdir(vmdir, 0777) == -1) {
         // Se o erro for EEXIST, ignoramos e retornamos sucesso
         if (errno == EEXIST) {
@@ -277,10 +280,11 @@ int make_dir(const char *vmdir){
 }
 
 int copy_file(const char *source, const char *dst){
-	
+	// pode ser importante para copiar ficheiros de input para a pasta da VM
 }
 
 int spawn_all_vms(DataCenter *dc, Reservation *res) {
+	// Create the base directory for the reservation.
 	for (size_t i = 0; i < res->num_vms; i++) {
 		VM *vm = res->vms[i];
 
@@ -290,8 +294,7 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 /* o que falta aqui (Ex1 + Ex2)
  *
  *  
- *  2. Antes do spawn_all_vms, escrever 3 auxiliares:
- *        
+ *  2. Antes do spawn_all_vms, escrever 2 auxiliares:
  *        copy_file() -> open/read/write em ciclo (write pode ser parcial)
  *        copy_dir()  -> opendir/readdir + stat; recursiva nas subpastas
  *  3. No início de spawn_all_vms: criar /tmp/CloudIST e /tmp/CloudIST/<reserva>
@@ -324,8 +327,8 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 
 void wait_for_all_vms(Reservation *res) {
 	for (size_t i = 0; i < res->num_vms; i++) {
-		int status;
-    	waitpid(res->vms[i]->pid, &status, 0);
+		int status; // adicionado
+    	waitpid(res->vms[i]->pid, &status, 0); // adicionado
 		res->vms[i]->state = VM_STATE_TERMINATED;
 	}
 }

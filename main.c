@@ -12,7 +12,7 @@
 int main(int argc, char **argv){
 	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR>
 	DataCenter dc;
-	datacenter_init(&dc);
+	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
 	if (argc != 6) { // needs to receive 5 arguments + cloudIST (argc != 6)
     fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus>\n", argv[0]);
@@ -46,7 +46,6 @@ int main(int argc, char **argv){
     .ram = ram,
     .disk = disk,
     .cpu = cpu
-	/* don't need to add input_dir because it's not part of the resources */
 	};
 
 	if(datacenter_configure(&dc, servers, &resources) != 0){
@@ -81,8 +80,7 @@ int main(int argc, char **argv){
 
 		// agora temos que ler o conteúdo do ficheiro para o switch
 
-		int done = 0;
-		while(!done){
+		while(1){
 			switch (get_next_command(fd)){
 				case CMD_DEFINE: {
 					VMType vmtype;
@@ -181,14 +179,13 @@ int main(int argc, char **argv){
 					break;
 
 				case EOC:
-					done = 1;
-					break;
+					datacenter_destroy(&dc); // destroy the datacenter and free all allocated memory
+					// questão: deixamos o destroy aqui ou no final do main?
+					return 0;
 					
-		}
-		close(fd);		
-    }
-	free_input_files(files, num_files);
-	datacenter_destroy(&dc);
-	return 0;
+			}
+			close(fd);		
+    	}
 	}
+	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir
 }
