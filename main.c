@@ -61,16 +61,19 @@ int main(int argc, char **argv){
 		// size_t: tamanho em bytes
 		size_t dir_len = strlen(input_dir);
 		size_t name_len = strlen(files[i]->d_name);
-		//2: '/' e '\0'
-		if(dir_len+name_len + 2 > sizeof(path)){
+
+		//verifies if the path is too long  
+		if(dir_len+name_len + 2 > sizeof(path)){ // +2 because we need to add '/' and '\0' to the path
 			fprintf(stderr, "Path too long\n");
 			continue;
 		}
 		strcpy(path, input_dir);
-		//escrever depois do '\0'
+		//escrever depois do '\0' , precisamos disto
 		strcat(path, "/");
 		strcat(path, files[i]->d_name);
 		int fd = open(path, O_RDONLY);
+
+		//verifies if the file was opened successfully
 		if (fd < 0){
 			fprintf(stderr, "Failed to open input file %s\n", path);
 			continue;

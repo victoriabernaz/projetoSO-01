@@ -13,7 +13,7 @@
 ```
 ### 4- processar cada um dos ficheiros
 ```diff
-! Está???? idk
++ Feitooooo :)))
 ```
 
 # Ex2
@@ -27,5 +27,5 @@
 ```
 ### 3- completar datacenter_utils.h
 ```diff
-! Feito, mas faltam as funções auxiliares
++ Feito
 ```
