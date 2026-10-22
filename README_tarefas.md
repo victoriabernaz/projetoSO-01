@@ -27,5 +27,5 @@
 ```
 ### 3- completar datacenter_utils.h
 ```diff
-+ Feito
+! Feito, mas faltam as funções auxiliares
 ```

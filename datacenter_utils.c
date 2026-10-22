@@ -6,6 +6,10 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/resource.h>
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 
 VMType *VMType_exists(DataCenter *dc, const char* type_id){
 	for(size_t i = 0; i < dc->num_vm_types; i++){
@@ -260,6 +264,22 @@ void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
 	_exit(1);
 }
 
+int make_dir(const char *vmdir){
+    if (mkdir(vmdir, 0777) == -1) {
+        // Se o erro for EEXIST, ignoramos e retornamos sucesso
+        if (errno == EEXIST) {
+            return 0;
+        }
+        perror("Error creating directory");
+        return -1;
+    }
+    return 0;
+}
+
+int copy_file(const char *source, const char *dst){
+	
+}
+
 int spawn_all_vms(DataCenter *dc, Reservation *res) {
 	for (size_t i = 0; i < res->num_vms; i++) {
 		VM *vm = res->vms[i];
@@ -269,9 +289,9 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 
 /* o que falta aqui (Ex1 + Ex2)
  *
- *  1. Includes novos no topo: <dirent.h> <errno.h> <fcntl.h> <sys/stat.h>
+ *  
  *  2. Antes do spawn_all_vms, escrever 3 auxiliares:
- *        make_dir()  -> mkdir, ignorando EEXIST
+ *        
  *        copy_file() -> open/read/write em ciclo (write pode ser parcial)
  *        copy_dir()  -> opendir/readdir + stat; recursiva nas subpastas
  *  3. No início de spawn_all_vms: criar /tmp/CloudIST e /tmp/CloudIST/<reserva>
