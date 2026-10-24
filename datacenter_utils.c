@@ -279,33 +279,87 @@ int make_dir(const char *vmdir){
     return 0;
 }
 
-int copy_file(const char *source, const char *dst){
-	// pode ser importante para copiar ficheiros de input para a pasta da VM
+int copy_file(const char *source, const char *destiny){
+	int sourceFd, destinyFd;
+	mode_t filePerms;
+	ssize_t numRead;
+	char buffer[MAX_BUFFER_SIZE];
+	
+	sourceFd = open(source, O_RDONLY);
+	if (sourceFd == -1){
+		perror("Error opening source file");
+		return -1;
+	}
+
+	filePerms = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH;
+	destinyFd = open(destiny, O_WRONLY | O_CREAT | O_TRUNC, filePerms);
+	if (destinyFd == -1){
+		perror("Error opening destiny file");
+		close(sourceFd);
+		return -1;
+	}
+
+	while((numRead = read(sourceFd, buffer, MAX_BUFFER_SIZE)) > 0){
+		ssize_t offset = 0;
+		while (offset < numRead) {
+			ssize_t written = write(destinyFd, buffer + offset, numRead - offset);
+			if (written == -1){
+				perror("Error writing to destiny file");
+				close(sourceFd);
+				close(destinyFd);
+				return -1;
+			}
+			offset += written;
+		}
+	}
+
+	if (numRead == -1){
+		perror("Error reading source file");
+		close(sourceFd);
+		close(destinyFd);
+		return -1;
+	}
+	if (close(sourceFd) == -1){
+		perror("Error closing source file");
+		close(destinyFd);
+		return -1;
+	}
+	if (close(destinyFd) == -1){
+		perror("Error closing destiny file");
+		return -1;
+	}
+
+	return 0;
 }
 
 int spawn_all_vms(DataCenter *dc, Reservation *res) {
-	// Create the base directory for the reservation.
+	char base_dir[MAX_PATH_SIZE];
+	snprintf(base_dir, sizeof(base_dir), "/tmp/CloudIST/%s", res->id);
+
+	if (make_dir("/tmp/CloudIST") != 0){
+		// verifies if the base directory was created successfully
+		fprintf(stderr, "Failed to create base directory for reservations.\n");
+		return 1;
+	}
+	if (make_dir(base_dir) != 0){
+		// verifies if the reservation directory was created successfully
+		fprintf(stderr, "Failed to create reservation directory.\n");
+		return 1;
+	}
+
+
+
 	for (size_t i = 0; i < res->num_vms; i++) {
 		VM *vm = res->vms[i];
 
 		char vm_dir[MAX_PATH_SIZE];
     	snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST/%s/%s", res->id, vm->id);
 
-/* o que falta aqui (Ex1 + Ex2)
- *
- *  
- *  2. Antes do spawn_all_vms, escrever 2 auxiliares:
- *        copy_file() -> open/read/write em ciclo (write pode ser parcial)
- *        copy_dir()  -> opendir/readdir + stat; recursiva nas subpastas
- *  3. No início de spawn_all_vms: criar /tmp/CloudIST e /tmp/CloudIST/<reserva>
- *  4. Em cada VM: copy_dir(input_folder, vm_dir) ANTES do fork (no pai),
- *     senão o chdir do filho falha
- *  5. cpu_percent com casts: ... * (double)dc->num_servers * 100.0
- *  6. fork(): filho chama spawn_vm_child (nunca volta);
- *     pai guarda vm->pid e vm->state = VM_STATE_RUNNING (sem esperar!)
- *  7. Assinaturas atualizadas em datacenter_utils.h e chamada em
- *     datacenter.c: spawn_all_vms(dc, res)
- */
+		if (make_dir(vm_dir) != 0) {
+			// verifies if the directory was created successfully
+			fprintf(stderr, "Failed to create directory for VM %s.\n", vm->id);
+			return 1;
+		}
 
     	double cpu_percent = vm->type->required.cpu / vm->server->total.cpu * (double)dc->num_servers * 100.0;
 
