@@ -16,7 +16,7 @@ int main(int argc, char **argv){
 	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
 	if (argc != 6) { // needs to receive 5 arguments + cloudIST (argc != 6)
-    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus>\n", argv[0]);
+    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <input_dir>\n", argv[0]);
     return 1;
   }
 
@@ -83,6 +83,7 @@ int main(int argc, char **argv){
 
 		int done = 0;
 		while(!done){
+			collect_children(&dc); // reads the file and collects commands, ignoring empty lines and comments
 			switch (get_next_command(fd)){
 				case CMD_DEFINE: {
 					VMType vmtype;
@@ -192,7 +193,11 @@ int main(int argc, char **argv){
 	}
 
 	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir
-	while (wait(NULL) > 0); // wait for all child processes to finish
+	int status;
+	pid_t pid;
+	while ((pid = wait(&status)) > 0)
+		treatChild(&dc, pid);
+
 	datacenter_destroy(&dc);
 	return 0;
 }

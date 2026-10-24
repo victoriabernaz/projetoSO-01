@@ -431,6 +431,7 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
    		}
     	if (pid == 0) {
       		spawn_vm_child(vm, vm_dir, cpu_percent);
+			// end child process? i 
     	}
 
     	vm->pid = pid;
@@ -464,4 +465,54 @@ const char *res_state_to_string(ReservationState state) {
 			case RES_STATE_FINISHED: return "FINISHED";
 			default:                 return "UNKNOWN";
     }
+}
+
+static void removeVM(VM *vm) {
+	Server *server = vm->server;
+	resources_add(&server->available, vm->type->required);
+
+	for(size_t i = 0; i < server->num_hosted_vms; i++){
+		if (server->hosted_vms[i] == vm) {
+			memmove(&server->hosted_vms[i],
+				&server->hosted_vms[i + 1],
+				(server->num_hosted_vms - i - 1) * sizeof(VM *));
+			server->num_hosted_vms--;
+			break;
+		}
+	}
+}
+
+static void destroyVM(Reservation *r, size_t j) {
+	VM *vm = r->vms[j];
+	memmove(&r->vms[j], &r->vms[j + 1],
+	        (r->num_vms - j - 1) * sizeof(VM *));
+	r->num_vms--;
+	free(vm);
+}
+
+void treatChild(DataCenter *dc, pid_t pid) {
+	for (size_t i = 0; i < dc->num_reservations; i++) {
+		Reservation *res = &dc->reservations[i];
+		for (size_t j = 0; j < res->num_vms; j++) {
+			if (res->vms[j]->pid != pid) continue;
+
+			removeVM(res->vms[j]);
+			destroyVM(res, j);
+
+			if (res->num_vms == 0) { // passo 9
+				memmove(&dc->reservations[i], &dc->reservations[i + 1],
+				        (dc->num_reservations - i - 1) * sizeof(Reservation));
+				dc->num_reservations--;
+			}
+			return;
+		}
+	}
+}
+
+void collect_children(DataCenter *dc) {
+	pid_t pid;
+	int status;
+
+	while ((pid = waitpid(-1, &status, WNOHANG)) > 0)
+		treatChild(dc, pid);
 }
