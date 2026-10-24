@@ -467,7 +467,7 @@ const char *res_state_to_string(ReservationState state) {
 			default:                 return "UNKNOWN";
     }
 }
-
+//POR SER static DEVIA SE ESCREVER AQUI E NÃO NO .h???
 static void removeVM(VM *vm) {
 	Server *server = vm->server;
 	resources_add(&server->available, vm->type->required);
@@ -482,7 +482,7 @@ static void removeVM(VM *vm) {
 		}
 	}
 }
-
+//POR SER static DEVIA SE ESCREVER AQUI E NÃO NO .h???
 static void destroyVM(Reservation *r, size_t j) {
 	VM *vm = r->vms[j];
 	memmove(&r->vms[j], &r->vms[j + 1],

@@ -154,4 +154,22 @@ const char *vm_state_to_string(VMState state);
  */
 const char *res_state_to_string(ReservationState state);
 
+/**
+ * Handles the termination of a VM's process 
+ * Looks up the VM whose process ID matches pid, returns its resources to
+ * the server that hosted it, and destroys it. If it was the last VM of its
+ * reservation, the reservation is removed from the data center as well.
+ *
+ * @param dc Pointer to a Data Center.
+ * @param pid PID of the now terminated child process
+ */
+void treatChild(DataCenter *dc, pid_t pid);
+
+/**
+ * Collects all child processes that have already terminated, without blocking.
+ *
+ * @param dc  Pointer to a Data Center.
+ */
+void collect_children(DataCenter *dc);
+
 #endif // DATACENTER_UTILS__H
