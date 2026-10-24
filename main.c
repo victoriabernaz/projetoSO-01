@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <sys/wait.h>
 
 #include "parser.h"
 #include "datacenter.h"
@@ -134,7 +135,7 @@ int main(int argc, char **argv){
 						continue;
 					}
 
-					printf("Finished reservation execution!\n");
+					printf("Started reservation execution!\n");
 
 					break;
 				}
@@ -189,8 +190,9 @@ int main(int argc, char **argv){
     	}
 		close(fd);
 	}
-	
+
 	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir
+	while (wait(NULL) > 0); // wait for all child processes to finish
 	datacenter_destroy(&dc);
 	return 0;
 }
