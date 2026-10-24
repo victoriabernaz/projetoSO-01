@@ -332,6 +332,64 @@ int copy_file(const char *source, const char *destiny){
 	return 0;
 }
 
+
+int copy_dir(const char *source_dir, const char *destiny_dir){
+	DIR *dir = opendir(source_dir);
+	if (dir == NULL){
+		perror("Error opening source directory");
+		return -1;
+	}
+
+	struct dirent *entry;
+	while ((errno = 0, entry = readdir(dir)) != NULL) {
+		if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+			continue;
+
+		char source_path[MAX_PATH_SIZE];
+		char destiny_path[MAX_PATH_SIZE];
+		int numSource, numDestiny;
+
+		numSource = snprintf(source_path, sizeof(source_path), "%s/%s", source_dir, entry->d_name);
+		numDestiny = snprintf(destiny_path, sizeof(destiny_path), "%s/%s", destiny_dir, entry->d_name);
+		if (numSource >= (int)sizeof(source_path) || numDestiny >= (int)sizeof(destiny_path)) {
+			fprintf(stderr, "Path too long\n");
+			closedir(dir);
+			return -1;
+		}
+
+		struct stat status;
+		if (stat(source_path, &status) == -1) {
+			perror("Error status");
+			closedir(dir);
+			return -1;
+		}
+
+		if (S_ISDIR(status.st_mode)) {
+			if (make_dir(destiny_path) != 0 || copy_dir(source_path, destiny_path) != 0) {
+				closedir(dir);
+				return -1;
+			}
+		} else if (S_ISREG(status.st_mode)) {
+			if (copy_file(source_path, destiny_path) != 0) {
+				closedir(dir);
+				return -1;
+			}
+		}
+	}
+
+	if (errno != 0) {
+		perror("Error reading directory");
+		closedir(dir);
+		return -1;
+	}
+
+	if (closedir(dir) == -1) {
+		perror("Error closing directory");
+		return -1;
+	}
+	return 0;
+}
+
 int spawn_all_vms(DataCenter *dc, Reservation *res) {
 	char base_dir[MAX_PATH_SIZE];
 	snprintf(base_dir, sizeof(base_dir), "/tmp/CloudIST/%s", res->id);
