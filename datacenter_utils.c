@@ -405,8 +405,6 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 		return 1;
 	}
 
-
-
 	for (size_t i = 0; i < res->num_vms; i++) {
 		VM *vm = res->vms[i];
 
@@ -416,6 +414,11 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 		if (make_dir(vm_dir) != 0) {
 			// verifies if the directory was created successfully
 			fprintf(stderr, "Failed to create directory for VM %s.\n", vm->id);
+			return 1;
+		}
+
+		if (copy_dir(vm->type->input_folder, vm_dir) != 0) {
+			fprintf(stderr, "Failed to copy input folder for VM %s.\n", vm->id);
 			return 1;
 		}
 
