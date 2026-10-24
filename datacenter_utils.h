@@ -82,6 +82,39 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation);
  */
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent);
 
+
+/**
+ * Creates a directory and if it already exists, treats it as a success
+ *
+ * @param vmdir Path of the directory to create
+ *
+ * @return 0 on success.
+ * @return -1 on error.
+ */
+int make_dir(const char *vmdir);
+
+/**
+ * Copies the contents of a regular file to another file
+ *
+ * @param source  Path of the file to copy from.
+ * @param destiny Path of the file to copy to.
+ *
+ * @return 0 on success.
+ * @return -1 on error.
+ */
+int copy_file(const char *source, const char *destiny);
+
+/**
+ * Copies the contents of a directory into another one.
+ *
+ * @param source_dir Path of the directory to copy from.
+ * @param destiny_dir Path of the already existing directory to copy into.
+ *
+ * @return 0 on success.
+ * @return -1 on error.
+ */
+int copy_dir(const char *source_dir, const char *destiny_dir);
+
 /**
  * Forks one child per VM in the reservation, calling spawn_vm_child()
  * in each child and recording the pid/state in the parent.
@@ -91,7 +124,7 @@ void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent);
  *
  * @return 0 on success.
  * @return 1 if any fork() call fails.
- */
+*/
 int spawn_all_vms(DataCenter *dc, Reservation *res);
 
 /**
