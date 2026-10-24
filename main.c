@@ -80,7 +80,8 @@ int main(int argc, char **argv){
 
 		// agora temos que ler o conteúdo do ficheiro para o switch
 
-		while(1){
+		int done = 0;
+		while(!done){
 			switch (get_next_command(fd)){
 				case CMD_DEFINE: {
 					VMType vmtype;
@@ -179,13 +180,17 @@ int main(int argc, char **argv){
 					break;
 
 				case EOC:
-					datacenter_destroy(&dc); // destroy the datacenter and free all allocated memory
+					done = 1;
+					/* datacenter_destroy(&dc); destroy the datacenter and free all allocated memory */
 					// questão: deixamos o destroy aqui ou no final do main?
-					return 0;
+					break;
 					
-			}
-			close(fd);		
+			}	
     	}
+		close(fd);
 	}
+	
 	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir
+	datacenter_destroy(&dc);
+	return 0;
 }
