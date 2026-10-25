@@ -68,7 +68,6 @@ int main(int argc, char **argv){
 			continue;
 		}
 		strcpy(path, input_dir);
-		//escrever depois do '\0' , precisamos disto
 		strcat(path, "/");
 		strcat(path, files[i]->d_name);
 		int fd = open(path, O_RDONLY);
@@ -83,7 +82,7 @@ int main(int argc, char **argv){
 
 		int done = 0;
 		while(!done){
-			collect_children(&dc); // reads the file and collects commands, ignoring empty lines and comments
+			collect_children(&dc);
 			switch (get_next_command(fd)){
 				case CMD_DEFINE: {
 					VMType vmtype;

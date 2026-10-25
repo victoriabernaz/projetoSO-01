@@ -244,20 +244,18 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 }
 
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
+	// preferimos fazer com valor dinâmicos e não constantes :)
 	struct rlimit lim;
 
-	// para limitar a memória 2^30=1GB, ram vem em GB, função recebe bytes
 	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
 	setrlimit(RLIMIT_AS, &lim); 
 
-	//limitar o tamanho máximo de cada ficheiro que o processo escreve
 	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
 	setrlimit(RLIMIT_FSIZE, &lim);
 
 	if (chdir(vm_dir) != 0) _exit(1);
 
 	char cpu_str[32];
-	//converte o nº em texto e limita a qtd max de bytes guardados
 	snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
 
 	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", vm->type->exec_path, (char *)NULL);
