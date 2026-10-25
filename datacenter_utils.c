@@ -527,8 +527,13 @@ void collect_children(DataCenter *dc) {
 	pid_t pid;
 	int status;
 
-	while ((pid = waitpid(-1, &status, WNOHANG)) > 0)
+	while ((pid = waitpid(-1, &status, WNOHANG)) > 0){
+		if (WIFEXITED(status))
+			fprintf(stderr, "DEBUG: pid %d exit code %d\n", (int)pid, WEXITSTATUS(status));
+		else if (WIFSIGNALED(status))
+			fprintf(stderr, "DEBUG: pid %d killed by signal %d\n", (int)pid, WTERMSIG(status));
 		treatChild(dc, pid);
+	}
 }
 
 void process_file(DataCenter *dc, const char *path){
