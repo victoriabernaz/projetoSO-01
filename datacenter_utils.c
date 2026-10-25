@@ -246,22 +246,31 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 }
 
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
-	// preferimos fazer com valor dinâmicos e não constantes :)
 	struct rlimit lim;
 
+	// resolver ANTES do chdir, senão o caminho relativo deixa de existir
+	char exec_abs[MAX_PATH_SIZE];
+	if (absolute_path(vm->type->exec_path, exec_abs, sizeof(exec_abs)) != 0) {
+		perror("absolute_path");
+		_exit(1);
+	}
+
 	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
-	setrlimit(RLIMIT_AS, &lim); 
+	setrlimit(RLIMIT_AS, &lim);
 
 	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
 	setrlimit(RLIMIT_FSIZE, &lim);
 
-	if (chdir(vm_dir) != 0) _exit(1);
+	if (chdir(vm_dir) != 0) {
+		perror("chdir");
+		_exit(1);
+	}
 
 	char cpu_str[32];
 	snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
 
-	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", vm->type->exec_path, (char *)NULL);
-	// perror("execlp");
+	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", exec_abs, (char *)NULL);
+	perror("execlp cpulimit");
 	_exit(1);
 }
 
@@ -528,10 +537,6 @@ void collect_children(DataCenter *dc) {
 	int status;
 
 	while ((pid = waitpid(-1, &status, WNOHANG)) > 0){
-		if (WIFEXITED(status))
-			fprintf(stderr, "DEBUG: pid %d exit code %d\n", (int)pid, WEXITSTATUS(status));
-		else if (WIFSIGNALED(status))
-			fprintf(stderr, "DEBUG: pid %d killed by signal %d\n", (int)pid, WTERMSIG(status));
 		treatChild(dc, pid);
 	}
 }
@@ -614,7 +619,7 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				printf("Started reservation execution!\n");
+				printf("Finished reservation execution!\n");
 
 				break;
 			}
