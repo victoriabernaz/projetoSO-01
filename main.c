@@ -10,6 +10,7 @@
 #include "datacenter.h"
 #include "constants.h"
 #include "inputfiles.h"
+#include "datacenter_utils.h"
 
 typedef struct {
 	DataCenter *dc;

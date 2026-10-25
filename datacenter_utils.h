@@ -1,6 +1,8 @@
 #ifndef DATACENTER_UTILS__H
 #define DATACENTER_UTILS__H
 
+#include <sys/types.h>
+
 #include "datacenter.h"
 
 /**
