@@ -183,7 +183,6 @@ int main(int argc, char **argv){
 				case EOC:
 					done = 1;
 					/* datacenter_destroy(&dc); destroy the datacenter and free all allocated memory */
-					// questão: deixamos o destroy aqui ou no final do main?
 					break;
 					
 			}	
