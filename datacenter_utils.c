@@ -416,7 +416,8 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 		VM *vm = res->vms[i];
 
 		char vm_dir[MAX_PATH_SIZE];
-    	snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST/%s/%s", res->id, vm->id);
+    	// snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST/%s/%s", res->id, vm->id);
+		snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST-ist1117771/%s/%s", res->id, vm->id);
 
 		if (make_dir(vm_dir) != 0) {
 			// verifies if the directory was created successfully
