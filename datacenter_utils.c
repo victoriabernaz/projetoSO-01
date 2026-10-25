@@ -539,7 +539,7 @@ void process_file(DataCenter *dc, const char *path){
 
 	int done = 0;
 	while(!done){
-		collect_children(&dc);
+		collect_children(dc);
 		switch (get_next_command(fd)){
 			case CMD_DEFINE: {
 				VMType vmtype;
@@ -549,7 +549,7 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				if(datacenter_define_VM(&dc, &vmtype) != 0){
+				if(datacenter_define_VM(dc, &vmtype) != 0){
 					fprintf(stderr, "Failed to define VM.\n");
 					continue;
 				}
@@ -569,7 +569,7 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				if (datacenter_reserve(&dc, &reservation) != 0) {
+				if (datacenter_reserve(dc, &reservation) != 0) {
 					fprintf(stderr, "Failed to reserve VMs.\n");
 					continue;
 				}
@@ -587,7 +587,7 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				if (datacenter_execute(&dc, id) != 0) {
+				if (datacenter_execute(dc, id) != 0) {
 					fprintf(stderr, "Failed to execute reservation.\n");
 					continue;
 				}
@@ -598,7 +598,7 @@ void process_file(DataCenter *dc, const char *path){
 			}
 
 			case CMD_LIST:
-				if (datacenter_list(&dc) != 0) {
+				if (datacenter_list(dc) != 0) {
 					fprintf(stderr, "Failed to list VMs.\n");
 					continue;
 				}
