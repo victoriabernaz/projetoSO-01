@@ -246,32 +246,44 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 }
 
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
-	struct rlimit lim;
+    struct rlimit lim;
 
-	// resolver ANTES do chdir, senão o caminho relativo deixa de existir
-	char exec_abs[MAX_PATH_SIZE];
-	if (absolute_path(vm->type->exec_path, exec_abs, sizeof(exec_abs)) != 0) {
-		perror("absolute_path");
-		_exit(1);
-	}
+    char exec_abs[MAX_PATH_SIZE];
+    if (absolute_path(vm->type->exec_path, exec_abs, sizeof(exec_abs)) != 0) {
+        perror("absolute_path");
+        _exit(1);
+    }
 
-	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
-	setrlimit(RLIMIT_AS, &lim);
+    // 1. Verificar se o executável/script existe
+    if (access(exec_abs, F_OK) != 0) {
+        fprintf(stderr, "Erro: O executável %s não existe.\n", exec_abs);
+        _exit(1);
+    }
 
-	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
-	setrlimit(RLIMIT_FSIZE, &lim);
+    lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
+    setrlimit(RLIMIT_AS, &lim);
 
-	if (chdir(vm_dir) != 0) {
-		perror("chdir");
-		_exit(1);
-	}
+    lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
+    setrlimit(RLIMIT_FSIZE, &lim);
 
-	char cpu_str[32];
-	snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
+    if (chdir(vm_dir) != 0) {
+        perror("chdir");
+        _exit(1);
+    }
 
-	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", exec_abs, (char *)NULL);
-	perror("execlp cpulimit");
-	_exit(1);
+    char cpu_str[32];
+    snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
+
+    // 2. Se não tiver permissão de execução direta (+x), executamos através do /bin/sh
+    if (access(exec_abs, X_OK) != 0) {
+        execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", "/bin/sh", exec_abs, (char *)NULL);
+        perror("execlp cpulimit com /bin/sh");
+    } else {
+        execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", exec_abs, (char *)NULL);
+        perror("execlp cpulimit");
+    }
+
+    _exit(1);
 }
 
 int make_dir(const char *vmdir){
@@ -406,6 +418,7 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 		fprintf(stderr, "Failed to create base directory for reservations.\n");
 		return 1;
 	}
+	chmod("/tmp/CloudIST", 01777);
 	if (make_dir(base_dir) != 0){
 		// verifies if the reservation directory was created successfully
 		fprintf(stderr, "Failed to create reservation directory.\n");
