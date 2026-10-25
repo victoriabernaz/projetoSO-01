@@ -526,6 +526,7 @@ void collect_children(DataCenter *dc) {
 
 void process_file(DataCenter *dc, const char *path){
 	// uhh, odeio isto
+	// péssimo, não funciona, ver includes e se tem aqui todas as funções necessárias
 	int fd = open(path, O_RDONLY);
 
 	//verifies if the file was opened successfully
