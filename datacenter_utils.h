@@ -172,4 +172,12 @@ void treatChild(DataCenter *dc, pid_t pid);
  */
 void collect_children(DataCenter *dc);
 
+/**
+ * Processes the file given in the path.
+ * 
+ * @param dc Pointer to a Data Center.
+ * @param path Path to the file to process.
+ */
+void process_file(DataCenter *dc, const char *path);
+
 #endif // DATACENTER_UTILS__H

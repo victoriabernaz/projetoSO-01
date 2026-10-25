@@ -4,11 +4,44 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/wait.h>
+#include <pthread.h>
 
 #include "parser.h"
 #include "datacenter.h"
 #include "constants.h"
 #include "inputfiles.h"
+
+typedef struct {
+	DataCenter *dc;
+	struct dirent **files;
+	int num_files;
+	const char *input_dir;
+	int *next;                  // próximo ficheiro por processar (partilhado)
+	pthread_mutex_t *next_lock; // protege o next
+} ThreadData;
+
+static void *thread(void *arg) {
+	ThreadData *a = arg;
+
+	for (;;) {
+		pthread_mutex_lock(a->next_lock);
+		int i = (*a->next)++;
+		pthread_mutex_unlock(a->next_lock);
+
+		if (i >= a->num_files)
+			break;
+
+		char path[MAX_PATH_SIZE];
+		int n = snprintf(path, sizeof(path), "%s/%s", a->input_dir, a->files[i]->d_name);
+		if (n >= (int)sizeof(path)) {
+			fprintf(stderr, "Path too long\n");
+			continue;
+		}
+
+		process_file(a->dc, path);
+	}
+	return NULL;
+}
 
 int main(int argc, char **argv){
 	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR> <MAX_THREADS>
@@ -57,24 +90,30 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
-	for (int i = 0; i < num_files; i++){
-		// abre um ficheiro e procura uma linha de comando que não seja vazia ou comece por #
-		// guarda o fd desse ficheiro com a linha válida e passa para o switch
-		char path[MAX_PATH_SIZE];
-		// size_t: tamanho em bytes
-		size_t dir_len = strlen(input_dir);
-		size_t name_len = strlen(files[i]->d_name);
+	int next = 0;
+	pthread_mutex_t next_lock = PTHREAD_MUTEX_INITIALIZER;
+	ThreadData args = { &dc, files, num_files, input_dir, &next, &next_lock };
 
-		//verifies if the path is too long  
-		if(dir_len+name_len + 2 > sizeof(path)){ // +2 because we need to add '/' and '\0' to the path
-			fprintf(stderr, "Path too long\n");
-			continue;
-		}
-		strcpy(path, input_dir);
-		strcat(path, "/");
-		strcat(path, files[i]->d_name);
-		process_file(&dc, path);
+	size_t nthreads = max_threads < (size_t)num_files ? max_threads : (size_t)num_files;
+	pthread_t *threads = malloc(nthreads * sizeof(pthread_t));
+	if (threads == NULL) {
+		fprintf(stderr, "Failed to allocate threads.\n");
+		return 1;
 	}
+
+	size_t created = 0;
+	for (size_t t = 0; t < nthreads; t++) {
+		if (pthread_create(&threads[t], NULL, thread, &args) != 0) {
+			fprintf(stderr, "Failed to create thread.\n");
+			break;
+		}
+		created++;
+	}
+
+	for (size_t t = 0; t < created; t++)
+		pthread_join(threads[t], NULL);
+
+	free(threads);
 
 	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir
 	int status;

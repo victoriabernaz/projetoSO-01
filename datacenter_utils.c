@@ -12,6 +12,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <pthread.h>
 
 VMType *VMType_exists(DataCenter *dc, const char* type_id){
 	for(size_t i = 0; i < dc->num_vm_types; i++){
@@ -299,7 +300,7 @@ int copy_file(const char *source, const char *destiny){
 	while((numRead = read(sourceFd, buffer, MAX_BUFFER_SIZE)) > 0){
 		ssize_t offset = 0;
 		while (offset < numRead) {
-			ssize_t written = write(destinyFd, buffer + offset, numRead - offset);
+			ssize_t written = write(destinyFd, buffer + offset, (size_t)(numRead - offset));
 			if (written == -1){
 				perror("Error writing to destiny file");
 				close(sourceFd);
@@ -499,6 +500,8 @@ static void destroyVM(Reservation *r, size_t j) {
 }
 
 void treatChild(DataCenter *dc, pid_t pid) {
+	// pthreatd_mutex_lock(&dc->lock);
+
 	for (size_t i = 0; i < dc->num_reservations; i++) {
 		Reservation *res = &dc->reservations[i];
 		for (size_t j = 0; j < res->num_vms; j++) {
@@ -512,9 +515,11 @@ void treatChild(DataCenter *dc, pid_t pid) {
 				        (dc->num_reservations - i - 1) * sizeof(Reservation));
 				dc->num_reservations--;
 			}
+			// pthread_mutex_unlock(&dc->lock);
 			return;
 		}
 	}
+	// pthread_mutex_unlock(&dc->lock);
 }
 
 void collect_children(DataCenter *dc) {
@@ -526,8 +531,6 @@ void collect_children(DataCenter *dc) {
 }
 
 void process_file(DataCenter *dc, const char *path){
-	// uhh, odeio isto
-	// péssimo, não funciona, ver includes e se tem aqui todas as funções necessárias
 	int fd = open(path, O_RDONLY);
 
 	//verifies if the file was opened successfully

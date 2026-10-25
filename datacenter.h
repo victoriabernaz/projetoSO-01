@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <sys/types.h>
+#include <pthread.h>
 
 #include "resources.h"
 #include "constants.h"
@@ -74,6 +75,8 @@ typedef struct DataCenter {
 
 	Reservation reservations[MAX_RESERVATIONS];
     size_t num_reservations;
+
+    pthread_mutex_t lock;
 
 	int configured;		      // Wheter the datacenter is configured or not.
 } DataCenter;
