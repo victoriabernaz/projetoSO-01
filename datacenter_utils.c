@@ -466,7 +466,7 @@ const char *res_state_to_string(ReservationState state) {
 
 
 /**
- * Removes a given VM from a Server.
+ * Removes a given VM from a Server and returns the resources.
  *
  * @param vm VM to be removed from server.
  */
@@ -508,7 +508,7 @@ void treatChild(DataCenter *dc, pid_t pid) {
 			removeVM(res->vms[j]);
 			destroyVM(res, j);
 
-			if (res->num_vms == 0) { // passo 9
+			if (res->num_vms == 0) {
 				memmove(&dc->reservations[i], &dc->reservations[i + 1],
 				        (dc->num_reservations - i - 1) * sizeof(Reservation));
 				dc->num_reservations--;
