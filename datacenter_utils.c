@@ -244,7 +244,6 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 }
 
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
-	// rever isto para entender melhor
 	struct rlimit lim;
 
 	// para limitar a memória 2^30=1GB, ram vem em GB, função recebe bytes
@@ -267,8 +266,6 @@ void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
 }
 
 int make_dir(const char *vmdir){
-	// adicionado
-
     if (mkdir(vmdir, 0777) == -1) {
         // Se o erro for EEXIST, ignoramos e retornamos sucesso
         if (errno == EEXIST) {
@@ -432,7 +429,6 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
    		}
     	if (pid == 0) {
       		spawn_vm_child(vm, vm_dir, cpu_percent);
-			// end child process? i 
     	}
 
     	vm->pid = pid;
@@ -467,7 +463,13 @@ const char *res_state_to_string(ReservationState state) {
 			default:                 return "UNKNOWN";
     }
 }
-//POR SER static DEVIA SE ESCREVER AQUI E NÃO NO .h???
+
+
+/**
+ * Removes a given VM from a Server.
+ *
+ * @param vm VM to be removed from server.
+ */
 static void removeVM(VM *vm) {
 	Server *server = vm->server;
 	resources_add(&server->available, vm->type->required);
@@ -482,7 +484,13 @@ static void removeVM(VM *vm) {
 		}
 	}
 }
-//POR SER static DEVIA SE ESCREVER AQUI E NÃO NO .h???
+
+/**
+ * Destroys the VM in the position j of a given reservation and frees it.
+ * 
+ * @param r The reservation where to destroy the VM.
+ * @param j The position of the VM to be destroyed.
+ */
 static void destroyVM(Reservation *r, size_t j) {
 	VM *vm = r->vms[j];
 	memmove(&r->vms[j], &r->vms[j + 1],

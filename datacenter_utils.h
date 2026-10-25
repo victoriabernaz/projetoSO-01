@@ -96,8 +96,8 @@ int make_dir(const char *vmdir);
 /**
  * Copies the contents of a regular file to another file
  *
- * @param source  Path of the file to copy from.
- * @param destiny Path of the file to copy to.
+ * @param source  Path of the source file to copy from.
+ * @param destiny Path of the destiny file to copy to.
  *
  * @return 0 on success.
  * @return -1 on error.
@@ -107,8 +107,8 @@ int copy_file(const char *source, const char *destiny);
 /**
  * Copies the contents of a directory into another one.
  *
- * @param source_dir Path of the directory to copy from.
- * @param destiny_dir Path of the already existing directory to copy into.
+ * @param source_dir Path of the source directory to copy from.
+ * @param destiny_dir Path of the already existing destiny directory to copy into.
  *
  * @return 0 on success.
  * @return -1 on error.
@@ -129,7 +129,7 @@ int spawn_all_vms(DataCenter *dc, Reservation *res);
 
 /**
  * Blocks until every VM's process has exited, updating each VM's state
- * to VM_STATE_TERMINATED as its pid is reaped.
+ * to VM_STATE_TERMINATED as its pid is recieved.
  *
  * @param res Pointer to the Reservation whose VMs should be waited on.
  */
