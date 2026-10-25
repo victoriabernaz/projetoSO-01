@@ -299,6 +299,14 @@ int parse_double_arg(const char *str, double *out) {
   return 0;
 }
 
+int parse_string_arg(const char *str, char *out, size_t size){
+  if (strlen(str) >= size || str == NULL || str[0] == '\0' || str[0] == '-'){
+    return 1;
+  }
+  strcpy(out, str);
+  return 0;
+}
+
 Command get_next_command(int fd){
   char ch;
   char delimiter;
@@ -439,13 +447,5 @@ int parse_wait(int fd, unsigned int *delay){
   }
 
   *delay = (unsigned int)tmp;
-  return 0;
-}
-
-int parse_string_arg(const char *str, char *out, size_t size){
-  if (strlen(str) >= size || str == NULL || str[0] == '\0' || str[0] == '-'){
-    return 1;
-  }
-  strcpy(out, str);
   return 0;
 }

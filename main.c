@@ -11,12 +11,12 @@
 #include "inputfiles.h"
 
 int main(int argc, char **argv){
-	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR>
+	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR> <MAX_THREADS>
 	DataCenter dc;
 	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
-	if (argc != 6) { // needs to receive 5 arguments + cloudIST (argc != 6)
-    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <input_dir>\n", argv[0]);
+	if (argc != 7) { // needs to receive 6 arguments + cloudIST (argc != 7)
+    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <input_dir> <max_threads>\n", argv[0]);
     return 1;
   }
 
@@ -25,13 +25,16 @@ int main(int argc, char **argv){
 	size_t disk;
 	double cpu;
 	char input_dir[MAX_PATH_SIZE];
+	size_t max_threads;
 
 	if (parse_size_t_arg(argv[1], &servers) != 0 || 
 			parse_size_t_arg(argv[2], &ram) != 0 ||
 			parse_size_t_arg(argv[3], &disk) != 0 ||
 			parse_double_arg(argv[4], &cpu) != 0 ||
-			parse_string_arg(argv[5], input_dir, MAX_PATH_SIZE) != 0) {
+			parse_string_arg(argv[5], input_dir, MAX_PATH_SIZE) != 0 ||
+			parse_size_t_arg(argv[6], &max_threads) != 0 || max_threads == 0) {
 		fprintf(stderr, "Invalid command line arguments.\n"); 
+		datacenter_destroy(&dc);
 		return 1;
 	}
 
