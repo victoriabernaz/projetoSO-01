@@ -70,6 +70,8 @@ typedef struct DataCenter {
 	Server *servers;			     // List of Servers.
 	size_t num_servers;              // Number of Servers.
 
+    size_t local_cores;
+
 	VMType vm_types[MAX_VM_TYPES];
     size_t num_vm_types;
 

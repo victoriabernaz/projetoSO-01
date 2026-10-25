@@ -261,7 +261,7 @@ void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
 	snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
 
 	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", vm->type->exec_path, (char *)NULL);
-
+	// perror("execlp");
 	_exit(1);
 }
 
@@ -420,7 +420,8 @@ int spawn_all_vms(DataCenter *dc, Reservation *res) {
 			return 1;
 		}
 
-    	double cpu_percent = vm->type->required.cpu / vm->server->total.cpu * (double)dc->num_servers * 100.0;
+    	double cpu_percent = 100.0 * (double)vm->type->required.cpu * (double)dc->local_cores
+			/ ((double)vm->server->total.cpu * (double)dc->num_servers);
 
     	pid_t pid = fork();
     	if (pid < 0) {
@@ -500,7 +501,7 @@ static void destroyVM(Reservation *r, size_t j) {
 }
 
 void treatChild(DataCenter *dc, pid_t pid) {
-	// pthreatd_mutex_lock(&dc->lock);
+	pthread_mutex_lock(&dc->lock);
 
 	for (size_t i = 0; i < dc->num_reservations; i++) {
 		Reservation *res = &dc->reservations[i];
@@ -515,11 +516,11 @@ void treatChild(DataCenter *dc, pid_t pid) {
 				        (dc->num_reservations - i - 1) * sizeof(Reservation));
 				dc->num_reservations--;
 			}
-			// pthread_mutex_unlock(&dc->lock);
+			pthread_mutex_unlock(&dc->lock);
 			return;
 		}
 	}
-	// pthread_mutex_unlock(&dc->lock);
+	pthread_mutex_unlock(&dc->lock);
 }
 
 void collect_children(DataCenter *dc) {
@@ -553,7 +554,11 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				if(datacenter_define_VM(dc, &vmtype) != 0){
+				pthread_mutex_lock(&dc->lock);
+				int r = datacenter_define_VM(dc, &vmtype);
+				pthread_mutex_unlock(&dc->lock);
+
+				if (r != 0){
 					fprintf(stderr, "Failed to define VM.\n");
 					continue;
 				}
@@ -573,7 +578,11 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				if (datacenter_reserve(dc, &reservation) != 0) {
+				pthread_mutex_lock(&dc->lock);
+				int r = datacenter_reserve(dc, &reservation);
+				pthread_mutex_unlock(&dc->lock);
+
+				if (r != 0){
 					fprintf(stderr, "Failed to reserve VMs.\n");
 					continue;
 				}
@@ -591,8 +600,12 @@ void process_file(DataCenter *dc, const char *path){
 					continue;
 				}
 
-				if (datacenter_execute(dc, id) != 0) {
-					fprintf(stderr, "Failed to execute reservation.\n");
+				pthread_mutex_lock(&dc->lock);
+				int r = datacenter_execute(dc, id);
+				pthread_mutex_unlock(&dc->lock);
+
+				if (r != 0){
+					fprintf(stderr, "Failed to execute the reservation.\n");
 					continue;
 				}
 
@@ -601,13 +614,17 @@ void process_file(DataCenter *dc, const char *path){
 				break;
 			}
 
-			case CMD_LIST:
-				if (datacenter_list(dc) != 0) {
-					fprintf(stderr, "Failed to list VMs.\n");
+			case CMD_LIST: {
+				pthread_mutex_lock(&dc->lock);
+				int r = datacenter_list(dc);
+				pthread_mutex_unlock(&dc->lock);
+
+				if (r != 0){
+					fprintf(stderr, "Failed to list the VMs.\n");
 					continue;
 				}
-
 				break;
+			}
 
 			case CMD_WAIT: {
 				unsigned int delay;

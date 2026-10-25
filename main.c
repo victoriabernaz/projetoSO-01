@@ -45,12 +45,12 @@ static void *thread(void *arg) {
 }
 
 int main(int argc, char **argv){
-	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <INPUT_DIR> <MAX_THREADS>
+	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <NUM_CORES> <INPUT_DIR> <MAX_THREADS>
 	DataCenter dc;
 	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
-	if (argc != 7) { // needs to receive 6 arguments + cloudIST (argc != 7)
-    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <input_dir> <max_threads>\n", argv[0]);
+	if (argc != 8) { // needs to receive 7 arguments + cloudIST (argc != 8)
+    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <num_cores> <input_dir> <max_threads>\n", argv[0]);
     return 1;
   }
 
@@ -58,6 +58,7 @@ int main(int argc, char **argv){
 	size_t ram;
 	size_t disk;
 	double cpu;
+	size_t num_cores;
 	char input_dir[MAX_PATH_SIZE];
 	size_t max_threads;
 
@@ -65,8 +66,10 @@ int main(int argc, char **argv){
 			parse_size_t_arg(argv[2], &ram) != 0 ||
 			parse_size_t_arg(argv[3], &disk) != 0 ||
 			parse_double_arg(argv[4], &cpu) != 0 ||
-			parse_string_arg(argv[5], input_dir, MAX_PATH_SIZE) != 0 ||
-			parse_size_t_arg(argv[6], &max_threads) != 0 || max_threads == 0) {
+			parse_size_t_arg(argv[5], &num_cores) != 0 ||
+			parse_string_arg(argv[6], input_dir, MAX_PATH_SIZE) != 0 ||
+			parse_size_t_arg(argv[7], &max_threads) != 0 ||
+			max_threads == 0 || num_cores == 0) {
 		fprintf(stderr, "Invalid command line arguments.\n"); 
 		datacenter_destroy(&dc);
 		return 1;
@@ -90,6 +93,8 @@ int main(int argc, char **argv){
 		fprintf(stderr, "Failed to configure Data Center.\n");
 		return 1;
 	}
+
+	dc.local_cores = num_cores;
 
 	int next = 0;
 	pthread_mutex_t next_lock = PTHREAD_MUTEX_INITIALIZER;
