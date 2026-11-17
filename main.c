@@ -50,7 +50,7 @@ int main(int argc, char **argv){
 	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
 	if (argc != 8) { // needs to receive 7 arguments + cloudIST (argc != 8)
-    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <num_cores> <input_dir> <max_threads>\n", argv[0]);
+    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <num_cores> <max_clients> <nome_do_FIFO_de_registo>\n", argv[0]);
     return 1;
   }
 
