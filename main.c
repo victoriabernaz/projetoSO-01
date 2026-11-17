@@ -77,6 +77,10 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
+	// -------------------------------------------------------------------------
+	/* Atenção que com as alterações nos args o resto do código tem coisas erradas */
+	// -------------------------------------------------------------------------
+
 	/* printf("the input dir is: %s\n", input_dir); //test */
 	int num_files = 0;
 	struct dirent **files = read_input_files(input_dir, &num_files); // creates an array of pointers to struct dirent, each representing a valid configuration file in the input directory
