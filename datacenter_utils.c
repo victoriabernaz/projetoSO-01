@@ -246,56 +246,34 @@ void reservation_destroy(DataCenter *dc, Reservation *reservation) {
 }
 
 void spawn_vm_child(VM *vm, const char *vm_dir, double cpu_percent) {
-    struct rlimit lim;
+	struct rlimit lim;
 
-    char exec_abs[MAX_PATH_SIZE];
-    if (absolute_path(vm->type->exec_path, exec_abs, sizeof(exec_abs)) != 0) {
-        perror("absolute_path");
-        _exit(1);
-    }
+	char exec_abs[MAX_PATH_SIZE];
+	if (absolute_path(vm->type->exec_path, exec_abs, sizeof(exec_abs)) != 0) {
+		perror("absolute_path");
+		_exit(1);
+	}
 
-    // 1. Verificar se o executável/script existe
-    if (access(exec_abs, F_OK) != 0) {
-        fprintf(stderr, "Erro: O executável %s não existe.\n", exec_abs);
-        _exit(1);
-    }
+	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
+	setrlimit(RLIMIT_AS, &lim);
 
-    lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.ram << 30;
-    setrlimit(RLIMIT_AS, &lim);
+	lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
+	setrlimit(RLIMIT_FSIZE, &lim);
 
-    lim.rlim_cur = lim.rlim_max = (rlim_t)vm->type->required.disk << 30;
-    setrlimit(RLIMIT_FSIZE, &lim);
+	if (chdir(vm_dir) != 0) {
+		perror("chdir");
+		_exit(1);
+	}
 
-    if (chdir(vm_dir) != 0) {
-        perror("chdir");
-        _exit(1);
-    }
+	char cpu_str[32];
+	snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
 
-    char cpu_str[32];
-    snprintf(cpu_str, sizeof(cpu_str), "%.0f", cpu_percent);
+	execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", exec_abs, (char *)NULL);
 
-    // 2. Se não tiver permissão de execução direta (+x), executamos através do /bin/sh
-    if (access(exec_abs, X_OK) != 0) {
-        execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", "/bin/sh", exec_abs, (char *)NULL);
-        perror("execlp cpulimit com /bin/sh");
-    } else {
-        execlp("cpulimit", "cpulimit", "-q", "-f", "-l", cpu_str, "--", exec_abs, (char *)NULL);
-        perror("execlp cpulimit");
-    }
+	execl(exec_abs, exec_abs, (char *)NULL);
 
-    _exit(1);
-}
-
-int make_dir(const char *vmdir){
-    if (mkdir(vmdir, 0777) == -1) {
-        // Se o erro for EEXIST, ignoramos e retornamos sucesso
-        if (errno == EEXIST) {
-            return 0;
-        }
-        perror("Error creating directory");
-        return -1;
-    }
-    return 0;
+	perror("execl");
+	_exit(1);
 }
 
 int copy_file(const char *source, const char *destiny){
@@ -409,57 +387,95 @@ int copy_dir(const char *source_dir, const char *destiny_dir){
 	return 0;
 }
 
+int make_dir(const char *path) {
+    char tmp[MAX_PATH_SIZE];
+    snprintf(tmp, sizeof(tmp), "%s", path);
+    size_t len = strlen(tmp);
+    if (len == 0) return 0;
+
+    if (tmp[len - 1] == '/') {
+        tmp[len - 1] = '\0';
+    }
+
+    for (char *p = tmp + 1; *p; p++) {
+        if (*p == '/') {
+            *p = '\0';
+            if (mkdir(tmp, 0777) != 0) {
+                if (errno != EEXIST) {
+                    return -1;
+                }
+            }
+            *p = '/';
+        }
+    }
+    
+    if (mkdir(tmp, 0777) != 0) {
+        if (errno != EEXIST) {
+            return -1;
+        }
+    }
+    return 0;
+}
+
 int spawn_all_vms(DataCenter *dc, Reservation *res) {
-	char base_dir[MAX_PATH_SIZE];
-	snprintf(base_dir, sizeof(base_dir), "/tmp/CloudIST/%s", res->id);
+    char root_dir[MAX_PATH_SIZE] = "/tmp/CloudIST";
+    if (make_dir(root_dir) != 0 || access(root_dir, W_OK | X_OK) != 0) {
+        snprintf(root_dir, sizeof(root_dir), "/tmp/CloudIST-%d", (int)getuid());
+        if (make_dir(root_dir) != 0) {
+            fprintf(stderr, "Failed to create root directory for reservations.\n");
+            return 1;
+        }
+    }
 
-	if (make_dir("/tmp/CloudIST") != 0){
-		// verifies if the base directory was created successfully
-		fprintf(stderr, "Failed to create base directory for reservations.\n");
-		return 1;
-	}
-	chmod("/tmp/CloudIST", 01777);
-	if (make_dir(base_dir) != 0){
-		// verifies if the reservation directory was created successfully
-		fprintf(stderr, "Failed to create reservation directory.\n");
-		return 1;
-	}
+    char base_dir[MAX_PATH_SIZE];
+    int len_base = snprintf(base_dir, sizeof(base_dir), "%s/%s", root_dir, res->id);
+    if (len_base < 0 || (size_t)len_base >= sizeof(base_dir)) {
+        fprintf(stderr, "Reservation path too long.\n");
+        return 1;
+    }
 
-	for (size_t i = 0; i < res->num_vms; i++) {
-		VM *vm = res->vms[i];
+    if (make_dir(base_dir) != 0){
+        fprintf(stderr, "Failed to create reservation directory.\n");
+        return 1;
+    }
 
-		char vm_dir[MAX_PATH_SIZE];
-    	// snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST/%s/%s", res->id, vm->id);
-		snprintf(vm_dir, sizeof(vm_dir), "/tmp/CloudIST-ist1117771/%s/%s", res->id, vm->id);
+    for (size_t i = 0; i < res->num_vms; i++) {
+        VM *vm = res->vms[i];
 
-		if (make_dir(vm_dir) != 0) {
-			// verifies if the directory was created successfully
-			fprintf(stderr, "Failed to create directory for VM %s.\n", vm->id);
-			return 1;
-		}
+        char vm_dir[MAX_PATH_SIZE];
+        int len_vm = snprintf(vm_dir, sizeof(vm_dir), "%s/%s/%s", root_dir, res->id, vm->id);
+        if (len_vm < 0 || (size_t)len_vm >= sizeof(vm_dir)) {
+            fprintf(stderr, "VM path too long.\n");
+            return 1;
+        }
 
-		if (copy_dir(vm->type->input_folder, vm_dir) != 0) {
-			fprintf(stderr, "Failed to copy input folder for VM %s.\n", vm->id);
-			return 1;
-		}
+        if (make_dir(vm_dir) != 0) {
+            fprintf(stderr, "Failed to create directory for VM %s.\n", vm->id);
+            return 1;
+        }
 
-    	double cpu_percent = 100.0 * (double)vm->type->required.cpu * (double)dc->local_cores
-			/ ((double)vm->server->total.cpu * (double)dc->num_servers);
+        if (copy_dir(vm->type->input_folder, vm_dir) != 0) {
+            fprintf(stderr, "Failed to copy input folder for VM %s.\n", vm->id);
+            return 1;
+        }
 
-    	pid_t pid = fork();
-    	if (pid < 0) {
-      		perror("fork");
-      		return 1;
-   		}
-    	if (pid == 0) {
-      		spawn_vm_child(vm, vm_dir, cpu_percent);
-    	}
+        double cpu_percent = 100.0 * (double)vm->type->required.cpu * (double)dc->local_cores
+            / ((double)vm->server->total.cpu * (double)dc->num_servers);
 
-    	vm->pid = pid;
-    	vm->state = VM_STATE_RUNNING;
-  	}
+        pid_t pid = fork();
+        if (pid < 0) {
+            perror("fork");
+            return 1;
+        }
+        if (pid == 0) {
+            spawn_vm_child(vm, vm_dir, cpu_percent);
+        }
 
-	return 0;
+        vm->pid = pid;
+        vm->state = VM_STATE_RUNNING;
+    }
+
+    return 0;
 }
 
 void wait_for_all_vms(Reservation *res) {
