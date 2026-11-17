@@ -12,6 +12,8 @@
 #include "inputfiles.h"
 #include "datacenter_utils.h"
 
+// criar um nome fixo para o pipe para garantir que funciona e depois escalar
+
 typedef struct {
 	DataCenter *dc;
 	struct dirent **files;
