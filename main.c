@@ -52,9 +52,9 @@ int main(int argc, char **argv){
 	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
 	if (argc != 8) { // needs to receive 7 arguments + cloudIST (argc != 8)
-    fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <num_cores> <max_clients> <nome_do_FIFO_de_registo>\n", argv[0]);
-    return 1;
-  }
+    	fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <num_cores> <max_clients> <nome_do_FIFO_de_registo>\n", argv[0]);
+    	return 1;
+  	}
 
 	size_t servers;
 	size_t ram;
@@ -69,25 +69,28 @@ int main(int argc, char **argv){
 			parse_size_t_arg(argv[3], &disk) != 0 ||
 			parse_double_arg(argv[4], &cpu) != 0 ||
 			parse_size_t_arg(argv[5], &num_cores) != 0 ||
-			parse_string_arg(argv[6], nome_FIFO, MAX_PATH_SIZE) != 0 ||
-			parse_size_t_arg(argv[7], &max_clients) != 0 ||
+			parse_string_arg(argv[7], nome_FIFO, MAX_PATH_SIZE) != 0 ||
+			parse_size_t_arg(argv[6], &max_clients) != 0 ||
 			max_clients == 0 || num_cores == 0) {
 		fprintf(stderr, "Invalid command line arguments.\n"); 
 		datacenter_destroy(&dc);
 		return 1;
 	}
 
+	unlink(nome_FIFO); 
+	if (mkfifo(nome_FIFO, 0777) < 0) exit(1); // cria um named pipe
+
 	// -------------------------------------------------------------------------
 	/* Atenção que com as alterações nos args o resto do código tem coisas erradas */
 	// -------------------------------------------------------------------------
 
 	/* printf("the input dir is: %s\n", input_dir); //test */
-	int num_files = 0;
-	struct dirent **files = read_input_files(input_dir, &num_files); // creates an array of pointers to struct dirent, each representing a valid configuration file in the input directory
-	if(num_files == 0 || files == NULL){
-		fprintf(stderr, "Failed to read input files.\n");
-		return 1;
-	}
+	// int num_files = 0;
+	// struct dirent **files = read_input_files(input_dir, &num_files); // creates an array of pointers to struct dirent, each representing a valid configuration file in the input directory
+	// if(num_files == 0 || files == NULL){
+	//	fprintf(stderr, "Failed to read input files.\n");
+	//	return 1;
+	//}
 
 	Resources resources = {
     .ram = ram,

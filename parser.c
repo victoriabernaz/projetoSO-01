@@ -307,6 +307,22 @@ int parse_string_arg(const char *str, char *out, size_t size){
   return 0;
 }
 
+int parse_int_arg(const char *str, int *out) {
+  char *end;
+  errno = 0;
+
+  if (str == NULL || str[0] == '\0')
+    return 1;
+
+  long value = strtol(str, &end, 10);
+
+  if (errno != 0 || *end != '\0' || value < INT_MIN || value > INT_MAX)
+    return 1;
+
+  *out = (int)value;
+  return 0;
+}
+
 Command get_next_command(int fd){
   char ch;
   char delimiter;

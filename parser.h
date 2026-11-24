@@ -43,6 +43,8 @@ int parse_size_t_arg(const char *str, size_t *out);
  */
 int parse_double_arg(const char *str, double *out);
 
+int parse_int_arg(const char *str, int *out);
+
 /**
  * Reads a line and returns the corresponding command.
  *
