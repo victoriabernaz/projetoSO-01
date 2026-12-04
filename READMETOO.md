@@ -7,9 +7,9 @@ Cliente
 Responsável por tudo o que acontece do lado do cliente e pela definição do protocolo de comunicação.
 
 Tarefa 1 — Protocolo partilhado
-- [ ] Criar protocol.h.
-- [ ] Definir os OP_CODEs (1 a 6).
-- [ ] Definir os tamanhos das mensagens.
+- [OK] Criar protocol.h.
+- [OK] Definir os OP_CODEs (1 a 6).
+- [OK?] Definir os tamanhos das mensagens.
 - [ ] Criar a struct da mensagem de connect.
 - [ ] Implementar read_all() e write_all().
 Tarefa 2 — Cliente (API)
@@ -48,6 +48,7 @@ Tarefa 5 — Adaptar a lógica do DataCenter
 
 Etapa 1.2 — Concorrência
 Aqui faria uma divisão ligeiramente diferente, porque esta etapa depende bastante da integração entre cliente, servidor e DataCenter.
+
 Pessoa A — Buffer produtor-consumidor
 Concorrência
 
@@ -60,8 +61,8 @@ Tarefa 6
 - [ ] Testar o buffer isoladamente.
   
   
-  Pessoa B — Threads e sincronização
-  Concorrência
+Pessoa B — Threads e sincronização
+Concorrência
   
   Tarefa 7
 - [ ] Criar as threads trabalhadoras.
