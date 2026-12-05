@@ -13,6 +13,14 @@
 #define OP_LIST         6
 
 
+//shared struct between client and server for connect requests
+typedef struct{
+    char opcode;
+    char request_pipe[MAX_FIFO_NAME_SIZE];
+    char response_pipe[MAX_FIFO_NAME_SIZE];
+    unsigned int client_id;
+} ConnectMessage;
+
 /** Reads exactly n bytes
  * @param fd File descriptor to read from
  * @param buf Buffer to read from
