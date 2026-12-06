@@ -48,7 +48,11 @@ int main(int argc, char **argv){
 	}
 
 	unlink(nome_FIFO); 
-	if (mkfifo(nome_FIFO, 0777) < 0) exit(1); // cria um named pipe
+	if (mkfifo(nome_FIFO, 0777) < 0) { // ver a diferença entre usar a flag 0777 e 0666
+		perror("Failed to create FIFO");
+		datacenter_destroy(&dc);
+		return 1;
+	}; // cria um named pipe
 
 	Resources resources = {
     .ram = ram,
