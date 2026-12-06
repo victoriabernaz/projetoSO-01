@@ -45,7 +45,7 @@ int main(int argc, char **argv){
     }
 
     //connect to server
-    if(cloudIst_connect(request_pipe, repsonse_pipe, register_pipe. (unisgned int) id) != 0){
+    if(cloudIst_connect(request_pipe, response_pipe, register_pipe, (unsigned int) id) != 0){
         fprintf(stderr, "Failed to connect to CloudIST server.\n");
         if(argc == 6)
             close(input_fd);
@@ -106,7 +106,7 @@ int main(int argc, char **argv){
                     datacenter_wait(delay_ms);
                 }
                 else
-                    fprintf(stderr. "Invalid wait command.\n");
+                    fprintf(stderr, "Invalid wait command.\n");
                 break;
             }
             case CMD_EMPTY:
@@ -116,7 +116,7 @@ int main(int argc, char **argv){
                 fprintf(stderr, "Invalid command.\n");
                 break;
             }
-            case EOC;{
+            case EOC:{
                 running = 0;
                 break; 
             }
