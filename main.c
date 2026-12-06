@@ -109,7 +109,7 @@ int main(int argc, char **argv){
 
 	int next = 0;
 	pthread_mutex_t next_lock = PTHREAD_MUTEX_INITIALIZER;
-	ThreadData args = { &dc, files, num_files, input_dir, &next, &next_lock };
+	/* ThreadData args = { &dc, files, num_files, input_dir, &next, &next_lock };
 
 	size_t nthreads = max_threads < (size_t)num_files ? max_threads : (size_t)num_files;
 	pthread_t *threads = malloc(nthreads * sizeof(pthread_t));
@@ -132,7 +132,7 @@ int main(int argc, char **argv){
 
 	free(threads);
 
-	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir
+	free_input_files(files, num_files); // acrescentámos esta função para dar free dos ficheiros lidos do input_dir */
 	int status;
 	pid_t pid;
 	while ((pid = wait(&status)) > 0)
