@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <pthread.h>
+#include <sys/stat.h>
 
 #include "api.h"
 #include "parser.h"

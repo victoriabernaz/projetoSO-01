@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <pthread.h>
+#include <sys/stat.h>
 
 #include "parser.h"
 #include "datacenter.h"
@@ -49,12 +50,13 @@ static void *thread(void *arg) {
 int main(int argc, char **argv){
 	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <NUM_CORES> <max_clients> <nome_do_FIFO_de_registo>
 	DataCenter dc;
-	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
 	if (argc != 8) { // needs to receive 7 arguments + cloudIST (argc != 8)
     	fprintf(stderr, "Usage: %s <servers> <ram> <disk> <cpus> <num_cores> <max_clients> <nome_do_FIFO_de_registo>\n", argv[0]);
     	return 1;
   	}
+
+	datacenter_init(&dc); // inicializa o datacenter, definindo os valores iniciais para os campos da struct DataCenter
 
 	size_t servers;
 	size_t ram;
