@@ -10,7 +10,7 @@
 #include "api.h"
 #include "parser.h"
 #include "datacenter.h"
-#include "constants.h"
+#include "constants.h" 
 #include "inputfiles.h"
 #include "datacenter_utils.h"
 
@@ -95,7 +95,7 @@ int main(int argc, char **argv){
             }
             case CMD_LIST:{
                 if(cloudIst_list_vms() != 0){
-                    fprintf(stderr, "Failed to ist VMs.\n");
+                    fprintf(stderr, "Failed to list VMs.\n");
                 }
                 break;
             }
