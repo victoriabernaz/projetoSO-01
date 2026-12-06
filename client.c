@@ -6,6 +6,7 @@
 #include <sys/wait.h>
 #include <pthread.h>
 
+#include "api.h"
 #include "parser.h"
 #include "datacenter.h"
 #include "constants.h"
@@ -14,58 +15,118 @@
 
 int main(int argc, char **argv){
     /*client <id_do_cliente> <nome_FIFO_request> <nome_FIFO_response> <nome_do_FIFO_de_registo> [ficheiro_input]*/
-	if (argc != 5) { // needs to receive 7 arguments + cloudIST (argc != 8)
+	if (argc != 5 && argc != 6) { // 5 args for stdin, 6 for a file
     	fprintf(stderr, "Usage: %s <id_do_cliente> <nome_FIFO_request> <nome_FIFO_response> <nome_do_FIFO_de_registo> [ficheiro_input]\n", argv[0]);
     	return 1;
   	}
 
     int id;
-    char request;
-    char response;
-    char registo;
+    char request_pipe[MAX_FIFO_NAME_SIZE];
+    char response_pipe[MAX_FIFO_NAME_SIZE];
+    char register_pipe[MAX_PATH_SIZE];
 
-    if (parse_int_arg(argv[1], &id) != 0 || 
-			parse_string_arg(argv[2], &request, MAX_PATH_SIZE) != 0 ||
-			parse_string_arg(argv[3], &response, MAX_PATH_SIZE) != 0 ||
-			parse_string_arg(argv[4], &registo, MAX_PATH_SIZE) != 0) {
+    if (parse_int_arg(argv[1], &id) != 0 || id < 0 ||
+			parse_string_arg(argv[2], request_pipe, sizeof(request_pipe)) != 0 ||
+			parse_string_arg(argv[3], response_pipe, sizeof(response_pipe) != 0) ||
+            parse_string_arg(argv[4], register_pipe, sizeof(register_pipe)) != 0) {
 		fprintf(stderr, "Invalid command line arguments.\n"); 
 		return 1;
 	}
 
+    //open input file if present, otherwise, read from stdin
+    int input_fd = STDIN_FILENO;
     if(argc == 6){
-        char input_file;
-
-        if (parse_string_arg(argv[5], &input_file, MAX_PATH_SIZE)) {
-            fprint(stderr, "Invalid command line arguments.\n");
+        input_fd = open(argv[5], O_RDONLY);
+        if(input_fd < 0){
+            perror("Failed to open input file");
             return 1;
         }
     }
 
-    int frequest, fresponse, n;
-    char buf[MAX_BUFFER_SIZE];
-
-    unlink(request);
-    unlink(response);
-    unlink(registo);
-
-    if (mkfifo(request, 0777) < 0) exit(1);
-    if (mkfifo(response, 0777) < 0) exit(1);
-    if (mkfifo(registo, 0777) < 0) exit(1);
-
-    if((frequest = open(request, O_RDONLY)) < 0) exit(1);
-    if((fresponse = open(response, O_WRONLY)) < 0) exit(1);
-
-    for (;;) {
-        n = read(frequest, buf, MAX_BUFFER_SIZE);
-        if (n <= 0) break;
-        trataPedido(buf); // FALTA FUNÇÃO QUE TRATA O PEDIDO
-        n = write(fresponse, buf, MAX_BUFFER_SIZE);
+    //connect to server
+    if(cloudIst_connect(request_pipe, repsonse_pipe, register_pipe. (unisgned int) id) != 0){
+        fprintf(stderr, "Failed to connect to CloudIST server.\n");
+        if(argc == 6)
+            close(input_fd);
+        return 1;
     }
-    close(frequest);
-    close(fresponse);
-    
-    unlink(request);
-    unlink(response);
+
+    //read commands up until EOC
+    int running = 1;
+    while(running){
+        Command cmd = get_next_command(input_fd);
+
+        switch(cmd){
+            case CMD_DEFINE:{
+                VMType vm = {0};
+                if(parse_define(input_fd, &vm) == 0){
+                    if(cloudIst_define(vm) != 0){
+                        fprintf(stderr, "Failed to define VM type %s\n", vm.id);
+                    }
+                }
+                else{
+                    fprintf(stderr, "Invalid define command.\n");
+                }
+                break;
+            }
+            case CMD_RESERVE:{
+                Reservation res = {0};
+                res.items_count = parse_reserve(input_fd, &res, MAX_RESERVATIONS_ITEMS);
+                if(res.items_count > 0){
+                    if(cloudIst_reserve(res) != 0){
+                        fprintf(stderr, "Failed to reserve %s\n", res.id);
+                    }
+                }
+                else
+                    fprintf(stderr, "Invalid reserve command.\n");
+                break;
+            }
+            case CMD_EXECUTE:{
+                char res_id[MAX_STRING_SIZE] = {0};
+                if(parse_execute(input_fd, res_id) == 0){
+                    if(cloudIst_run(res_id) != 0){
+                        fprintf(stderr, "Failed to execute reservation %s\n", res_id);
+                    }
+                }
+                else
+                    fprintf(stderr, "Invalid execute command.\n");
+                break;
+            }
+            case CMD_LIST:{
+                if(cloudIst_list_vms() != 0){
+                    fprintf(stderr, "Failed to ist VMs.\n");
+                }
+                break;
+            }
+            case CMD_WAIT: {
+                //E runs locally
+                unsigned int delay_ms = 0;
+                if(parse_wait(input_fd, &delay_ms) == 0){
+                    datacenter_wait(delay_ms);
+                }
+                else
+                    fprintf(stderr. "Invalid wait command.\n");
+                break;
+            }
+            case CMD_EMPTY:
+            case CMD_HELP:
+                break;
+            case CMD_INVALID:{
+                fprintf(stderr, "Invalid command.\n");
+                break;
+            }
+            case EOC;{
+                running = 0;
+                break; 
+            }
+        }
+    }
+
+    //disconnect and close file
+    cloudIst_disconnect();
+    if(argc == 6)
+        close(input_fd);
 
     return 0;
 }
+    
