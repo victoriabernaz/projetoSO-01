@@ -59,11 +59,20 @@ int main(int argc, char **argv){
 	}
 
 	unlink(nome_FIFO); 
-	if (mkfifo(nome_FIFO, 0777) < 0) { // ver a diferença entre usar a flag 0777 e 0666
+	if (mkfifo(nome_FIFO, 0666) < 0) { // aqui estamos a criar um named pipe 
+		// ver a diferença entre usar a flag 0777 e 0666
 		perror("Failed to create FIFO");
 		datacenter_destroy(&dc);
 		return 1;
 	}; // cria um named pipe
+
+	int FIFO_registo_fd = open(nome_FIFO, O_RDWR);
+	if (FIFO_registo_fd < 0) {
+		perror("Failed to open registration FIFO");
+		unlink(nome_FIFO);
+		datacenter_destroy(&dc);
+		return 1;
+	}
 
 	dc.local_cores = num_cores;
 
@@ -73,6 +82,7 @@ int main(int argc, char **argv){
 		treatChild(&dc, pid);
 
 	datacenter_destroy(&dc);
+	close(FIFO_registo_fd);
 	unlink(nome_FIFO); // remove o named pipe
 	return 0;
 }
