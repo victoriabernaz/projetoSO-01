@@ -6,6 +6,7 @@
 #include <sys/wait.h>
 #include <pthread.h>
 #include <sys/stat.h>
+#include <signal.h>
 
 #include "parser.h"
 #include "datacenter.h"
@@ -58,6 +59,8 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
+	dc.local_cores = num_cores;
+
 	unlink(nome_FIFO); 
 	if (mkfifo(nome_FIFO, 0666) < 0) { // aqui estamos a criar um named pipe 
 		// ver a diferença entre usar a flag 0777 e 0666
@@ -66,7 +69,7 @@ int main(int argc, char **argv){
 		return 1;
 	}; // cria um named pipe
 
-	int FIFO_registo_fd = open(nome_FIFO, O_RDWR);
+	int FIFO_registo_fd = open(nome_FIFO, O_RDWR); // abrimos o canal para a tarefa anfitriã, que vai receber os pedidos de registo dos clientes
 	if (FIFO_registo_fd < 0) {
 		perror("Failed to open registration FIFO");
 		unlink(nome_FIFO);
@@ -74,7 +77,7 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
-	dc.local_cores = num_cores;
+	signal(SIGPIPE, SIG_IGN); // ignore SIGPIPE to prevent termination when writing to a closed pipe
 
 	int status;
 	pid_t pid;

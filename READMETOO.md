@@ -31,7 +31,7 @@ Responsável pela gestão das sessões, pedidos e recursos do DataCenter.
 
 Tarefa 3 — Servidor, ciclo da anfitriã
 - [ ] Implementar signal(SIGPIPE, SIG_IGN).
-- [ ] Abrir o FIFO de registo.
+- [OK] Abrir o FIFO de registo.
 - [ ] Implementar a leitura das mensagens de connect.
 - [ ] Abrir os FIFOs de request e response.
 - [ ] Enviar a resposta com as specs.
