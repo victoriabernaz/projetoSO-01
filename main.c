@@ -10,7 +10,6 @@
 #include "parser.h"
 #include "datacenter.h"
 #include "constants.h"
-#include "inputfiles.h"
 #include "datacenter_utils.h"
 
 // criar um nome fixo para o pipe para garantir que funciona e depois escalar
@@ -47,13 +46,6 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
-	unlink(nome_FIFO); 
-	if (mkfifo(nome_FIFO, 0777) < 0) { // ver a diferença entre usar a flag 0777 e 0666
-		perror("Failed to create FIFO");
-		datacenter_destroy(&dc);
-		return 1;
-	}; // cria um named pipe
-
 	Resources resources = {
     .ram = ram,
     .disk = disk,
@@ -62,8 +54,16 @@ int main(int argc, char **argv){
 
 	if(datacenter_configure(&dc, servers, &resources) != 0){
 		fprintf(stderr, "Failed to configure Data Center.\n");
+		datacenter_destroy(&dc);
 		return 1;
 	}
+
+	unlink(nome_FIFO); 
+	if (mkfifo(nome_FIFO, 0777) < 0) { // ver a diferença entre usar a flag 0777 e 0666
+		perror("Failed to create FIFO");
+		datacenter_destroy(&dc);
+		return 1;
+	}; // cria um named pipe
 
 	dc.local_cores = num_cores;
 
@@ -73,5 +73,6 @@ int main(int argc, char **argv){
 		treatChild(&dc, pid);
 
 	datacenter_destroy(&dc);
+	unlink(nome_FIFO); // remove o named pipe
 	return 0;
 }
