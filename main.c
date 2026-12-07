@@ -79,6 +79,37 @@ int main(int argc, char **argv){
 
 	signal(SIGPIPE, SIG_IGN); // ignore SIGPIPE to prevent termination when writing to a closed pipe
 
+	while (1) {
+		char buffer_registo[MAX_CONNECT_MSG_SIZE];
+		char req_pipe_path[MAX_PATH_SIZE];
+		char resp_pipe_path[MAX_PATH_SIZE];
+		unsigned int client_id; // é mesmo unsigned?
+
+		ssize_t bytes_read = read(FIFO_registo_fd, buffer_registo, MAX_CONNECT_MSG_SIZE);
+		if (bytes_read <= 0) {
+			if (bytes_read < 0) perror("Failed to read from registration FIFO");
+			break;
+		}
+
+		char op_code = buffer_registo[0];
+		if (op_code != 1){
+			fprintf(stderr, "Invalid OP_CODE on registration FIFO: %d\n", op_code);
+			continue;
+		}
+		
+		memcpy(req_pipe_path, buffer_registo + 1, MAX_PATH_SIZE);
+		req_pipe_path[MAX_PATH_SIZE - 1] = '\0';
+
+		memcpy(resp_pipe_path, buffer_registo + 1 + MAX_PATH_SIZE, MAX_PATH_SIZE);
+		resp_pipe_path[MAX_PATH_SIZE - 1] = '\0';
+
+		memcpy(&client_id, buffer_registo + 1 + 2 * MAX_PATH_SIZE, sizeof(unsigned int));
+
+		int req_pipe_fd = open(req_pipe_path, O_RDWR);
+		int resp_pipe_fd = open(resp_pipe_path, O_RDWR);
+		// cansei-me de continuar
+	}
+
 	int status;
 	pid_t pid;
 	while ((pid = wait(&status)) > 0)
