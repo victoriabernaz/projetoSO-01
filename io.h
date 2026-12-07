@@ -21,7 +21,8 @@ typedef struct{
     unsigned int client_id;
 } ConnectMessage;
 
-/** Reads exactly n bytes
+/** 
+ * Reads exactly n bytes
  * @param fd File descriptor to read from
  * @param buf Buffer to read from
  * @param n Number of bytes
@@ -33,7 +34,8 @@ typedef struct{
  int read_all(int fd, void *buf, size_t n);
 
 
- /** Writes exactly n bytes
+ /** 
+ * Writes exactly n bytes
  * @param fd File descriptor to write on
  * @param buf Buffer to write to
  * @param n Number of bytes
