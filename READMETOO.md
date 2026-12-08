@@ -30,11 +30,11 @@ Servidor
 Responsável pela gestão das sessões, pedidos e recursos do DataCenter.
 
 Tarefa 3 — Servidor, ciclo da anfitriã
-- [ ] Implementar signal(SIGPIPE, SIG_IGN).
+- [OK] Implementar signal(SIGPIPE, SIG_IGN).
 - [OK] Abrir o FIFO de registo.
-- [ ] Implementar a leitura das mensagens de connect.
-- [ ] Abrir os FIFOs de request e response.
-- [ ] Enviar a resposta com as specs.
+- [MEDIO] Implementar a leitura das mensagens de connect.
+- [MEDIO] Abrir os FIFOs de request e response.
+- [MEDIO] Enviar a resposta com as specs.
 Tarefa 4 — Servidor, atender pedidos
 - [ ] Criar serve_session().
 - [ ] Implementar o switch dos OP_CODEs.
@@ -74,7 +74,7 @@ Concorrência
 
 Tarefa comum — Limpeza da main atual
 Esta parte é pequena, por isso sugiro que seja feita pela Pessoa B, no início, antes de começar a implementar o servidor:
-- [ ] Remover ThreadData, thread(), next, next_lock, files, num_files, input_dir, max_threads e free_input_files.
-- [ ] Remover o unlink e mkfifo do exit(1) sem mensagem e usar perror.
-- [ ] Verificar argc != 8 antes de datacenter_init.
-- [ ] Manter o wait + treatChild.
+- [OK] Remover ThreadData, thread(), next, next_lock, files, num_files, input_dir, max_threads e free_input_files.
+- [OK] Remover o unlink e mkfifo do exit(1) sem mensagem e usar perror.
+- [OK] Verificar argc != 8 antes de datacenter_init.
+- [OK] Manter o wait + treatChild.
