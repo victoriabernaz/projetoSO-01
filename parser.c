@@ -10,8 +10,33 @@
 #include <string.h>
 #include <stddef.h>
 
+#include "io.h"
 #include "constants.h"
 #include "datacenter.h"
+
+int parse_connect_resp(int fd, char result, size_t num_servers, size_t ram, size_t disk, double cpu){
+  /* receives a buffer and fills it with the response to a connection request,
+  then writes it to the given file descriptor.
+  Returns 0 on success, -1 on failure. */
+  char buffer[MAX_CONNECT_RESP_SIZE];
+  size_t offset = 0;
+
+  memcpy(buffer + offset, &result, sizeof(char));
+  offset += sizeof(char);
+  memcpy(buffer + offset, &num_servers, sizeof(size_t));
+  offset += sizeof(size_t);
+  memcpy(buffer + offset, &ram, sizeof(size_t));
+  offset += sizeof(size_t);
+  memcpy(buffer + offset, &disk, sizeof(size_t));
+  offset += sizeof(size_t);
+  memcpy(buffer + offset, &cpu, sizeof(double));
+  offset += sizeof(double);
+
+  if (write_all(fd, buffer, MAX_CONNECT_RESP_SIZE) < 0) {
+    return -1;
+  }
+  return 0;
+}
 
 /**
  * Skip spaces until finding a non-space character.

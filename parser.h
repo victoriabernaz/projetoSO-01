@@ -17,6 +17,8 @@ typedef enum {
   EOC // End of commands
 } Command;
 
+int parse_connect_resp(char *buffer, int fd, char *result, size_t *num_servers, size_t *ram, size_t *disk, double *cpu);
+
 /**
  * Parses the given null-terminated string as an unsigned decimal integer.
  * The conversion succeeds only if the entire string is consumed and no

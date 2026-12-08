@@ -83,7 +83,7 @@ int main(int argc, char **argv){
 		char buffer_registo[MAX_CONNECT_MSG_SIZE];
 		char req_pipe_path[MAX_PATH_SIZE];
 		char resp_pipe_path[MAX_PATH_SIZE];
-		unsigned int client_id; // é mesmo unsigned?
+		unsigned int client_id;
 
 		ssize_t bytes_read = read(FIFO_registo_fd, buffer_registo, MAX_CONNECT_MSG_SIZE);
 		if (bytes_read <= 0) {
@@ -105,9 +105,30 @@ int main(int argc, char **argv){
 
 		memcpy(&client_id, buffer_registo + 1 + 2 * MAX_PATH_SIZE, sizeof(unsigned int));
 
-		int req_pipe_fd = open(req_pipe_path, O_RDWR);
-		int resp_pipe_fd = open(resp_pipe_path, O_RDWR);
-		// cansei-me de continuar
+		int req_pipe_fd = open(req_pipe_path, O_RDONLY);
+		if (req_pipe_fd < 0) {
+			perror("Failed to open client request pipe");
+			continue;
+		}
+		int resp_pipe_fd = open(resp_pipe_path, O_WRONLY);
+		if (resp_pipe_fd < 0) {
+			perror("Failed to open client response pipe");
+			close(req_pipe_fd);
+			continue;
+		}
+		
+		char result = 0;
+		if (parse_connect_resp(resp_pipe_fd, result, servers, ram, disk, cpu) != 0) {
+			fprintf(stderr, "Failed to send connection response to client %u\n", client_id);
+			close(req_pipe_fd);
+			close(resp_pipe_fd);
+			continue;
+		}
+
+		// Handle client requests in a separate process
+
+		close(req_pipe_fd);
+		close(resp_pipe_fd);
 	}
 
 	int status;

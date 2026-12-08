@@ -12,3 +12,4 @@
 
 #define MAX_FIFO_NAME_SIZE     40 //a contar com o '\0'
 #define MAX_CONNECT_MSG_SIZE   2*MAX_FIFO_NAME_SIZE + 1 + sizeof(unsigned int)
+#define MAX_CONNECT_RESP_SIZE  1 + 3*sizeof(size_t) + sizeof(double)

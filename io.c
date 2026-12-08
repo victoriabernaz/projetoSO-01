@@ -3,6 +3,8 @@
 #include "io.h"
 
 int read_all(int fd, void *buf, size_t n){
+    // a função lê todos os bytes do descritor fd para o buffer
+    // em caso de erro, retorna -1, caso contrário retorna 0
     char *p = buf;
     size_t done = 0;
     while(done < n){
@@ -18,6 +20,8 @@ int read_all(int fd, void *buf, size_t n){
 }
 
 int write_all(int fd, const void *buf, size_t n){
+    // a função escreve todos os bytes do buffer para o descritor fd
+    // em caso de erro, retorna -1, caso contrário retorna 0
     const char *p = buf;
     size_t done = 0;
     while(done < n){
