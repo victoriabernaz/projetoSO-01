@@ -11,7 +11,7 @@ endif
 
 all: cloudIST client
 
-cloudIST: main.c constants.h parser.o datacenter.o datacenter_utils.o resources.o filesystem.o inputfiles.o io.o
+cloudIST: main.c constants.h parser.o datacenter.o datacenter_utils.o resources.o filesystem.o inputfiles.o io.o buffer.o
 	$(CC) $(CFLAGS) $(SLEEP) -o cloudIST main.c parser.o datacenter.o datacenter_utils.o resources.o filesystem.o inputfiles.o io.o buffer.o -lm
 
 client: client.c constants.h parser.o io.o api.o

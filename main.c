@@ -8,6 +8,7 @@
 #include <sys/stat.h>
 #include <signal.h>
 
+#include "io.h"
 #include "parser.h"
 #include "datacenter.h"
 #include "constants.h"
@@ -81,13 +82,12 @@ int main(int argc, char **argv){
 
 	while (1) {
 		char buffer_registo[MAX_CONNECT_MSG_SIZE];
-		char req_pipe_path[MAX_PATH_SIZE];
-		char resp_pipe_path[MAX_PATH_SIZE];
+		char req_pipe_path[MAX_FIFO_NAME_SIZE];
+		char resp_pipe_path[MAX_FIFO_NAME_SIZE];
 		unsigned int client_id;
 
-		ssize_t bytes_read = read(FIFO_registo_fd, buffer_registo, MAX_CONNECT_MSG_SIZE);
-		if (bytes_read <= 0) {
-			if (bytes_read < 0) perror("Failed to read from registration FIFO");
+		if (read_all(FIFO_registo_fd, buffer_registo, MAX_CONNECT_MSG_SIZE) != 0) {
+			perror("Failed to read from registration FIFO");
 			break;
 		}
 

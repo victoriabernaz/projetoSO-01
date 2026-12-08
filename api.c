@@ -136,7 +136,7 @@ int cloudIst_disconnect(void) {
 
 int cloudIst_define(VMType vm_type){
     char opcode = OP_DEFINE;
-    cha id[MAX_STRING_SIZE];
+    char id[MAX_STRING_SIZE];
     char input_folder[MAX_PATH_SIZE] = {0};
     char exec_path[MAX_PATH_SIZE] = {0};
 
@@ -144,7 +144,7 @@ int cloudIst_define(VMType vm_type){
     strncpy(input_folder, vm_type.input_folder, MAX_PATH_SIZE - 1);
     strncpy(exec_path, vm_type.exec_path, MAX_PATH_SIZE - 1);
 
-    if (write_all(fd_request, &op, sizeof(opcode)) != 0 ||
+    if (write_all(fd_request, &opcode, sizeof(opcode)) != 0 ||
         write_all(fd_request, id, sizeof(id)) != 0 ||
         write_all(fd_request, input_folder, sizeof(input_folder)) != 0 ||
         write_all(fd_request, exec_path, sizeof(exec_path)) != 0 ||
@@ -192,7 +192,7 @@ int cloudIst_reserve(Reservation reservation){
 int cloudIst_run(char *reservation_id){
     char opcode = OP_RUN;
     char res_id[MAX_STRING_SIZE] = {0};
-    strncpy(res_id, reservation.id, MAX_STRING_SIZE - 1);
+    strncpy(res_id, reservation_id, MAX_STRING_SIZE - 1);
 
     if(write_all(fd_request, &opcode, sizeof(opcode)) != 0 || write_all(fd_request, res_id, sizeof(res_id)) != 0){
         return 1;
@@ -212,7 +212,8 @@ int cloudIst_list_vms(void){
     }
     char result;
     size_t num_vms;
-    if(read_all(fd_response, &result, sizeof(result)) != 0) || read_all(fd_response, &num_vms, sizeof(num_vms) != 0){
+    if  (read_all(fd_response, &result, sizeof(result)) != 0 ||
+        read_all(fd_response, &num_vms, sizeof(num_vms)) != 0){
         return 1;
     }
 

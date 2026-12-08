@@ -6,6 +6,7 @@
 #include <sys/wait.h>
 #include <pthread.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #include "api.h"
 #include "parser.h"
@@ -103,7 +104,9 @@ int main(int argc, char **argv){
                 //E runs locally
                 unsigned int delay_ms = 0;
                 if(parse_wait(input_fd, &delay_ms) == 0){
-                    datacenter_wait(delay_ms);
+                    // NÃO SEI SE ESTA PARTE ESTÁ BEM!!! MAS COMPILA
+                    struct timespec delay = { delay_ms / 1000, (delay_ms % 1000) * 1000000L};
+                    nanosleep(&delay, NULL);
                 }
                 else
                     fprintf(stderr, "Invalid wait command.\n");
