@@ -97,13 +97,13 @@ int main(int argc, char **argv){
 			continue;
 		}
 		
-		memcpy(req_pipe_path, buffer_registo + 1, MAX_PATH_SIZE);
-		req_pipe_path[MAX_PATH_SIZE - 1] = '\0';
+		memcpy(req_pipe_path, buffer_registo + 1, MAX_FIFO_NAME_SIZE);
+		req_pipe_path[MAX_FIFO_NAME_SIZE - 1] = '\0';
 
-		memcpy(resp_pipe_path, buffer_registo + 1 + MAX_PATH_SIZE, MAX_PATH_SIZE);
-		resp_pipe_path[MAX_PATH_SIZE - 1] = '\0';
+		memcpy(resp_pipe_path, buffer_registo + 1 + MAX_FIFO_NAME_SIZE, MAX_FIFO_NAME_SIZE);
+		resp_pipe_path[MAX_FIFO_NAME_SIZE - 1] = '\0';
 
-		memcpy(&client_id, buffer_registo + 1 + 2 * MAX_PATH_SIZE, sizeof(unsigned int));
+		memcpy(&client_id, buffer_registo + 1 + 2 * MAX_FIFO_NAME_SIZE, sizeof(unsigned int));
 
 		int req_pipe_fd = open(req_pipe_path, O_RDONLY);
 		if (req_pipe_fd < 0) {

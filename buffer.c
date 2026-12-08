@@ -32,7 +32,7 @@ void buffer_destroy(PCBuffer *buffer){
     pthread_cond_destroy(&buffer->not_empty);
 }
 
-void buffer_put(PCBuffer *buffer, ConnectRequest request){
+void buffer_send_request(PCBuffer *buffer, ConnectRequest request){
     pthread_mutex_lock(&buffer->mutex);
 
     //waits while the buffer is full
@@ -50,7 +50,7 @@ void buffer_put(PCBuffer *buffer, ConnectRequest request){
     pthread_mutex_unlock(&buffer->mutex);
 }
 
-ConnectRequest buffer_get(PCBuffer *buffer){
+ConnectRequest buffer_get_request(PCBuffer *buffer){
     pthread_mutex_lock(&buffer->mutex);
 
     //waits while the buffer is empty
