@@ -9,20 +9,20 @@ Responsável por tudo o que acontece do lado do cliente e pela definição do pr
 Tarefa 1 — Protocolo partilhado
 - [OK] Criar protocol.h.
 - [OK] Definir os OP_CODEs (1 a 6).
-- [OK?] Definir os tamanhos das mensagens.
-- [ ] Criar a struct da mensagem de connect.
-- [ ] Implementar read_all() e write_all().
+- [OK] Definir os tamanhos das mensagens.
+- [OK] Criar a struct da mensagem de connect.
+- [OK] Implementar read_all() e write_all().
 Tarefa 2 — Cliente (API)
-- [ ] Implementar cloudIst_connect().
-- [ ] Implementar cloudIst_disconnect().
-- [ ] Corrigir a main do cliente.
-- [ ] Implementar leitura de comandos de ficheiro ou stdin.
-- [ ] Implementar E = sleep e Q/EOF = disconnect.
+- [OK] Implementar cloudIst_connect().
+- [OK] Implementar cloudIst_disconnect().
+- [OK] Corrigir a main do cliente.
+- [OK] Implementar leitura de comandos de ficheiro ou stdin.
+- [OK] Implementar E = sleep e Q/EOF = disconnect.
   
   
   Responsabilidade adicional
 - [ ] Testar a comunicação cliente-servidor.
-- [ ] Garantir que o cliente utiliza corretamente o protocolo.
+- [OK] Garantir que o cliente utiliza corretamente o protocolo.
 
 Pessoa B — Servidor e DataCenter
 Servidor
@@ -53,11 +53,11 @@ Pessoa A — Buffer produtor-consumidor
 Concorrência
 
 Tarefa 6
-- [ ] Criar a struct do buffer circular.
-- [ ] Implementar buffer_put().
-- [ ] Implementar buffer_get().
-- [ ] Implementar mutex e condition variables.
-- [ ] Garantir os while à volta de pthread_cond_wait.
+- [OK] Criar a struct do buffer circular.
+- [OK] Implementar buffer_put().
+- [OK] Implementar buffer_get().
+- [OK] Implementar mutex e condition variables.
+- [OK] Garantir os while à volta de pthread_cond_wait.
 - [ ] Testar o buffer isoladamente.
   
   
