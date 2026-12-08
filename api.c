@@ -44,7 +44,7 @@ static void cleanup(void){
 
 int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char const *server_pipe_path, unsigned int client_id) {
 
-    if(reg_pipe_path == NULL || resp_pipe_path == NULL || server_pipe_path == NULL)
+    if(server_pipe_path == NULL || resp_pipe_path == NULL || server_pipe_path == NULL)
         return 1;
 
     if (strlen(req_pipe_path) >= MAX_FIFO_NAME_SIZE || strlen(resp_pipe_path) >= MAX_FIFO_NAME_SIZE) {
@@ -52,7 +52,7 @@ int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char
         return 1;
     }
 
-    //stores the names locally
+    //stores the names locally  
     memset(path_request, 0, sizeof(path_request));
     memset(path_response, 0, sizeof(path_response));
     strcpy(path_request, req_pipe_path);
@@ -77,7 +77,7 @@ int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char
     char opcode = OP_CONNECT;
     if(write_all(fd_server, &opcode, sizeof(opcode)) != 0 ||
        write_all(fd_server, path_request, sizeof(path_request)) != 0 ||
-       write_all(fd_server, path_response, sizeof(path_response)) != 0
+       write_all(fd_server, path_response, sizeof(path_response)) != 0 ||
        write_all(fd_server, &client_id, sizeof(client_id)) != 0){
 
         close(fd_server);
@@ -87,14 +87,14 @@ int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char
     close(fd_server);
 
     //open this session's FIFOs
-    fd_req = open(path_req, O_WRONLY);
-    if (fd_req < 0) { 
+    fd_request = open(path_request, O_WRONLY);
+    if (fd_request < 0) { 
         perror("open req");
         cleanup();
         return 1; 
     }
-    fd_resp = open(path_resp, O_RDONLY);
-    if (fd_resp < 0) { 
+    fd_response = open(path_response, O_RDONLY);
+    if (fd_response < 0) { 
         perror("open resp"); 
         cleanup();
         return 1; 
