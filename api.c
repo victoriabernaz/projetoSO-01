@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
+#include "datacenter.h"
 #include "api.h"
 #include "constants.h"
 #include "io.h"
@@ -16,7 +17,7 @@ static char path_response[MAX_FIFO_NAME_SIZE];
 
 //converts the VM's state to a string
 static const char *vm_state_to_str(char state){
-    if(state == VM_STATE_RESERVED)
+    if(state == VM_STATE_RESERVED) 
         return "RESERVED";
     else if(state == VM_STATE_RUNNING)
         return "RUNNING";
