@@ -29,7 +29,7 @@ int main(int argc, char **argv){
 
     if (parse_int_arg(argv[1], &id) != 0 || id < 0 ||
 			parse_string_arg(argv[2], request_pipe, sizeof(request_pipe)) != 0 ||
-			parse_string_arg(argv[3], response_pipe, sizeof(response_pipe) != 0) ||
+			parse_string_arg(argv[3], response_pipe, sizeof(response_pipe)) != 0 ||
             parse_string_arg(argv[4], register_pipe, sizeof(register_pipe)) != 0) {
 		fprintf(stderr, "Invalid command line arguments.\n"); 
 		return 1;
