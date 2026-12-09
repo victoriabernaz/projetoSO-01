@@ -1,15 +1,25 @@
 #include "clientsession.h"
 #include "constants.h"
 #include "datacenter.h"
+#include "io.h"
+
+#include <string.h>
+#include <stdlib.h>
 
 int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *dc) {
-    while(1){
-        int has_reservation = 0;
+    int running = 1;
+    int has_reservation = 0;
+
+    while(running){
         char opcode;
         if (read_all(req_fd, &opcode, sizeof(char)) != 0) break; // means client closed the pipe (EOF)
 
         switch(opcode){
-            case OP_DISCONNECT: goto end;
+            case OP_DISCONNECT: {
+                running = 0;
+                break;
+            }
+
             case OP_DEFINE: {
                 // D <TIPO_VM> <DIR_INPUTS> <CAMINHO_EXEC> <RAM> <DISCO> <VCPU>
                 VMType vm;
@@ -22,26 +32,37 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                     read_all(req_fd, &vm.required.ram, sizeof(size_t)) != 0 ||
                     read_all(req_fd, &vm.required.disk, sizeof(size_t)) != 0 ||
                     read_all(req_fd, &vm.required.cpu, sizeof(double)) != 0){
-                        goto end;
+                        running = 0;
+                        break;
                     }
 
                 vm.id[MAX_STRING_SIZE - 1] = '\0';
                 vm.input_folder[MAX_PATH_SIZE - 1] = '\0';
                 vm.exec_path[MAX_PATH_SIZE - 1] = '\0';
 
-                result = (char)datacenter_define_VM(&dc, &vm);
+                result = (char)datacenter_define_VM(dc, &vm);
                 
-                if (write_all(resp_fd, &result, sizeof(result)) != 0) goto end;
+                if (write_all(resp_fd, &result, sizeof(result)) != 0) {
+                    running = 0;
+                    break;
+                }
                 break;
             }
+
             case OP_RESERVE: {
+                /*
+                (char) OP_CODE=4 | (char*)  reservation_id | (size_t)  items_count |
+                { (char*) vm_type_id, (size_t) amount, (size_t) server_id } [items_count]  
+                */
                 Reservation res;
                 memset(&res, 0, sizeof(Reservation));
+                res.client_id = client_id;
 
                 char result = 1;
                 if (read_all(req_fd, res.id, MAX_STRING_SIZE) != 0 ||
                     read_all(req_fd, &res.items_count, sizeof(size_t)) != 0){
-                        goto end;
+                        running = 0;
+                        break;
                 }
                 res.id[MAX_STRING_SIZE - 1] = '\0';
 
@@ -54,27 +75,74 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                     if (read_all(req_fd, item.vm_type_id, MAX_STRING_SIZE) != 0 ||
                         read_all(req_fd, &item.amount, sizeof(size_t)) != 0 ||
                         read_all(req_fd, &item.server_id, sizeof(size_t)) != 0) {
-                            goto end;
+                            running = 0;
+                            break;
                     }
                     item.vm_type_id[MAX_STRING_SIZE - 1] = '\0';
 
                     if (possible) res.items[i] = item;
                 }
+                if (!running) break;
 
                 if (possible && !has_reservation) {
-                    result = (char)datacenter_reserve(&dc, &res);
+                    result = (char)datacenter_reserve(dc, &res);
                     if (result == 0) has_reservation = 1;
                 }
 
-                if (write_all(resp_fd, &result, sizeof(result)) != 0) goto end;
+                if (write_all(resp_fd, &result, sizeof(result)) != 0) {
+                    running = 0;
+                    break;
+                }
                 break;
             }
 
-            case OP_RUN:
-            case OP_LIST:
+            case OP_RUN: {
+                /*
+                (char) OP_CODE=5 | (char[40]) reservation_id 
+                */
+                char reservation_id[MAX_STRING_SIZE];
+                memset(reservation_id, 0, sizeof(reservation_id));
+
+                if (read_all(req_fd, reservation_id, MAX_STRING_SIZE) != 0) {
+                    running = 0;
+                    break;
+                }
+                reservation_id[MAX_STRING_SIZE - 1] = '\0';
+
+                char result = (char)datacenter_execute(dc, reservation_id);
+                if (write_all(resp_fd, &result, sizeof(result)) != 0) {
+                    running = 0;
+                    break;
+                }
+                break;
+            }
+            case OP_LIST: {
+                /*
+                (char) OP_CODE=6
+                TEM QUE LISTAR TODAS AS VMs QUER ESTEJAM EM EXECUÇÃO OU NÃO
+                */
+                size_t len;
+                char *message = all_datacenters_vms_msg(dc, &len);
+                if (!message) {
+                    char erro = 1;
+                    if (write_all(resp_fd, &erro, sizeof(erro)) != 0) {
+                        running = 0;
+                        break;
+                    }
+                    break;
+                }
+                int vitoria = write_all(resp_fd, message, len);
+                free(message);
+                if (vitoria != 0) {
+                    running = 0;
+                    break;
+                }
+                break;
+            }
+
+            default:
+                break;
         }
     }
-
-    end:
     return 0;
 }

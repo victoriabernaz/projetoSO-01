@@ -233,3 +233,52 @@ void datacenter_wait(unsigned int delay_ms){
   struct timespec delay = (struct timespec){delay_ms / 1000, (delay_ms % 1000) * 1000000};
   nanosleep(&delay, NULL);
 }
+
+char *all_datacenters_vms_msg(DataCenter *dc, size_t *len){
+  pthread_mutex_lock(&dc->lock); // serve para garantir que não haja alterações no datacenter durante a mensagem
+
+  size_t total = 0, num_servers = dc->num_servers;
+  for (size_t i = 0; i < num_servers; i++){
+    // vai somando o número de VMs em cada servidor
+    total += dc->servers[i].num_hosted_vms;
+  }
+
+  size_t msg_size = 1 +sizeof(size_t) + total * (MAX_VM_ID_STRING + MAX_STRING_SIZE + sizeof(size_t) + sizeof(int) + sizeof(char));
+
+  char *message = calloc(1, msg_size);
+  if (!message) {
+    pthread_mutex_unlock(&dc->lock);
+    return NULL;
+  }
+
+  size_t offset = 0;
+  message[offset++] = 0; // código de operação para listar VMs
+  memcpy(message + offset, &total, sizeof(total));
+  offset += sizeof(total);
+
+  for (size_t i = 0; i < num_servers; i++){
+    Server *server = &dc->servers[i];
+
+    size_t num_hosted_vms = server->num_hosted_vms;
+    for (size_t j = 0; j < num_hosted_vms; j++){
+      VM *vm = server->hosted_vms[j];
+
+      snprintf(message + offset, MAX_VM_ID_STRING, "%s", vm->id);
+      offset += MAX_VM_ID_STRING;
+      snprintf(message + offset, MAX_STRING_SIZE, "%s", vm->type ? vm->type->id : "");
+      offset += MAX_STRING_SIZE;
+
+      int client_id = (int)vm->client_id;
+      memcpy(message + offset, &client_id, sizeof(client_id));
+      offset += sizeof(client_id);
+      size_t server_id = server->id;
+      memcpy(message + offset, &server_id, sizeof(server_id));
+      offset += sizeof(server_id);
+      message[offset++] = (char)vm->state;
+    }
+  }
+
+  pthread_mutex_unlock(&dc->lock);
+  *len = msg_size;
+  return message;
+}

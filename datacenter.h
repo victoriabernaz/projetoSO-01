@@ -30,6 +30,8 @@ typedef struct VM {
   Server *server; // Server where the VM is placed.
   pid_t pid;      // PID of executable file.
   VMState state;  // State of the VM.
+  unsigned int client_id; // Client that requested the VM.
+  // ATENÇÃO VER DISTO PORQUE CLIENT_ID TEM DE SER INICIALIZADO PENSO EU
 } VM;
 
 typedef struct Server {
@@ -64,6 +66,8 @@ typedef struct Reservation {
 	VM *vms[MAX_RESERVATION_VMS];                   // List of VMs in this reservation.
 	size_t num_vms;                                 // Number of VMs in this reservation.
 	ReservationState state;                         // State of the reservation.
+
+    unsigned int client_id;                         // Client that requested the reservation.
 } Reservation;
 
 typedef struct DataCenter {
@@ -157,5 +161,16 @@ int datacenter_execute(DataCenter *dc, const char *reservation_id);
  * @param delay_ms Delay in ms.
  */
 void datacenter_wait(unsigned int delay_ms);
+
+/**
+ * Executes a command to list all VMs in the Data Center, returning a message
+ * with the information.
+ * 
+ * @param dc Pointer to a Data Center.
+ * @param len Pointer to a size_t variable where the length of the message will be stored.
+ * 
+ * @return Message containing the information of all VMs in the Data Center.
+ */
+char *all_datacenters_vms_msg(DataCenter *dc, size_t *len);
 
 #endif // DATACENTER__H
