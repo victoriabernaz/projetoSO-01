@@ -125,7 +125,7 @@ int main(int argc, char **argv){
 			continue;
 		}
 
-		// Handle client requests in a separate process
+		client_session(req_pipe_fd, resp_pipe_fd, client_id, &dc);
 
 		close(req_pipe_fd);
 		close(resp_pipe_fd);
