@@ -58,7 +58,7 @@ Tarefa 6
 - [OK] Implementar buffer_get().
 - [OK] Implementar mutex e condition variables.
 - [OK] Garantir os while à volta de pthread_cond_wait.
-- [ ] Testar o buffer isoladamente.
+- [OK] Testar o buffer isoladamente.
   
   
 Pessoa B — Threads e sincronização
