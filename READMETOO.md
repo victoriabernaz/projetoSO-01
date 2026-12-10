@@ -78,3 +78,45 @@ Esta parte é pequena, por isso sugiro que seja feita pela Pessoa B, no início,
 - [OK] Remover o unlink e mkfifo do exit(1) sem mensagem e usar perror.
 - [OK] Verificar argc != 8 antes de datacenter_init.
 - [OK] Manter o wait + treatChild.
+
+Ex2
+Pessoa A — Protocolo, Parser e Cliente
+
+Tarefa 1 —  Atualizar o protocolo e o buffer (io.h, buffer.h, api.c)
+
+[ ] Adicionar pid_t pid à mensagem de connect no protocolo e à struct ConnectRequest no buffer.h.
+[ ] Atualizar cloudIst_connect() no api.c para enviar getpid() ao servidor.
+[ ] Adicionar unsigned int timeout à struct Reservation (no datacenter.h).
+[ ] Atualizar cloudIst_reserve() no api.c para enviar o campo timeout logo após o cabeçalho/itens da reserva.
+
+Tarefa 2 — Parser e sinal no cliente (parser.c, client.c)
+
+[ ] Atualizar parse_reserve() para ler o argumento adicional <TIMEOUT> (unsigned int) no comando R.   
+[ ] Criar uma flag global volatile sig_atomic_t timed_out = 0; e registar um handler para SIGUSR1 no arranque do cliente (com sigaction ou signal).
+[ ] No handler de SIGUSR1, ativar a flag (ou escrever diretamente com write(STDERR_FILENO, ...) para ser async-signal-safe).
+[ ] No ciclo principal do client.c, verificar se timed_out == 1: imprimir mensagem de erro no stderr, chamar cloudIst_disconnect() e terminar o cliente.   
+
+Pessoa B — Servidor, DataCenter e Timeout
+
+Tarefa 3 — Receber pid e timeout no servidor (server.c)
+
+[ ] Na tarefa anfitriã, ler o pid do cliente na mensagem de connect e guardá-lo no ConnectRequest.
+[ ] Na trabalhadora, guardar o client_pid associado à sessão/reserva do cliente.
+[ ] No case OP_RESERVE, ler o timeout enviado pelo cliente e guardá-lo na respetiva Reservation.
+
+Tarefa 4 — Controlo de tempo e sinais (datacenter.c)
+[ ] Quando uma reserva arranca (OP_RUN / datacenter_execute), lançar uma thread monitora (ou registar o tempo de início) para vigiar a duração dessa reserva até ao limite timeout.
+  Se todas as VMs da reserva terminarem antes do timeout, a monitorização encerra normalmente sem enviar sinais.
+  Se o timeout for ultrapassado:
+[ ] Enviar SIGTERM aos PIDs de todas as VMs dessa reserva ainda em execução.
+[ ] Esperar 2 segundos (sleep(2)).
+[ ] Enviar SIGKILL às VMs dessa reserva que ainda não tenham terminado.[ ] Enviar kill(client_pid, SIGUSR1) para notificar o processo cliente.
+
+
+Integração e Testes (Ambos)
+
+Tarefa 5 — Validar cenários de timeout
+
+[ ] Caso normal: Reserva com timeout folgado (ex: 10s) e VM rápida (ex: 2s) — a VM termina sozinha e o cliente não recebe SIGUSR1.
+[ ] Caso SIGTERM: Reserva com timeout curto (ex: 2s) e VM demorada (ex: 10s) que aceita SIGTERM — o servidor mata a VM aos 2s e o cliente recebe SIGUSR1, imprime no stderr e desliga-se.   
+[ ] Caso SIGKILL: VM que ignora SIGTERM — confirmar que o servidor espera mais 2 segundos e a força a terminar com SIGKILL antes de avisar o cliente.   
