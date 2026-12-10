@@ -708,3 +708,19 @@ void process_file(DataCenter *dc, const char *path){
     }
 	close(fd);
 }
+
+void release_reservation(DataCenter *dc, const char *reservation_id, unsigned int client_id) {
+	pthread_mutex_lock(&dc->lock);
+
+	for (size_t i = 0; i < dc->num_reservations; i++) {
+		Reservation *reservation = &dc->reservations[i];
+
+		if (strcmp(reservation->id, reservation_id) == 0 &&
+			reservation->client_id == client_id &&
+			reservation->state == RES_STATE_PENDING) {
+				reservation_destroy(dc, reservation);
+				break;
+		}
+	}
+	pthread_mutex_unlock(&dc->lock);
+}

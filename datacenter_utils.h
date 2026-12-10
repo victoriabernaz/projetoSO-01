@@ -182,4 +182,14 @@ void collect_children(DataCenter *dc);
  */
 void process_file(DataCenter *dc, const char *path);
 
+
+/**
+ * Releases a reservation by its ID and client ID, if it is in a pending state.
+ * 
+ * @param dc Pointer to a Data Center.
+ * @param reservation_id ID of the reservation to release.
+ * @param client_id ID of the client that owns the reservation.
+ */
+void release_reservation(DataCenter *dc, const char *reservation_id, unsigned int client_id);
+
 #endif // DATACENTER_UTILS__H

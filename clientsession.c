@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "datacenter.h"
 #include "io.h"
+#include "datacenter_utils.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -9,8 +10,11 @@
 int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *dc) {
     int running = 1;
     int has_reservation = 0;
+    char reservation_id[MAX_STRING_SIZE];
+    memset(reservation_id, 0, sizeof(reservation_id));
 
     while(running){
+
         char opcode;
         if (read_all(req_fd, &opcode, sizeof(char)) != 0) break; // means client closed the pipe (EOF)
 
@@ -78,6 +82,7 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                             running = 0;
                             break;
                     }
+
                     item.vm_type_id[MAX_STRING_SIZE - 1] = '\0';
 
                     if (possible) res.items[i] = item;
@@ -86,7 +91,10 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
 
                 if (possible && !has_reservation) {
                     result = (char)datacenter_reserve(dc, &res);
-                    if (result == 0) has_reservation = 1;
+                    if (result == 0) {
+                        has_reservation = 1;
+                        memcpy(reservation_id, res.id, MAX_STRING_SIZE);
+                    }
                 }
 
                 if (write_all(resp_fd, &result, sizeof(result)) != 0) {
@@ -100,16 +108,16 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                 /*
                 (char) OP_CODE=5 | (char[40]) reservation_id 
                 */
-                char reservation_id[MAX_STRING_SIZE];
-                memset(reservation_id, 0, sizeof(reservation_id));
+                char run_id[MAX_STRING_SIZE];
+                memset(run_id, 0, sizeof(run_id));
 
-                if (read_all(req_fd, reservation_id, MAX_STRING_SIZE) != 0) {
+                if (read_all(req_fd, run_id, MAX_STRING_SIZE) != 0) {
                     running = 0;
                     break;
                 }
-                reservation_id[MAX_STRING_SIZE - 1] = '\0';
+                run_id[MAX_STRING_SIZE - 1] = '\0';
 
-                char result = (char)datacenter_execute(dc, reservation_id);
+                char result = (char)datacenter_execute(dc, run_id);
                 if (write_all(resp_fd, &result, sizeof(result)) != 0) {
                     running = 0;
                     break;
@@ -143,6 +151,9 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
             default:
                 break;
         }
+    }
+    if (has_reservation) {
+        release_reservation(dc, reservation_id, client_id);
     }
     return 0;
 }
