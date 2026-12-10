@@ -13,6 +13,7 @@
 #include "datacenter.h"
 #include "constants.h"
 #include "datacenter_utils.h"
+#include "clientsession.h"
 
 // criar um nome fixo para o pipe para garantir que funciona e depois escalar
 
