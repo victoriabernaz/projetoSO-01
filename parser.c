@@ -269,13 +269,15 @@ static Command char_to_command(char ch){
       return CMD_LIST;
     case 'H':
       return CMD_HELP;
+    case 'Q':
+      return CMD_QUIT;
     default:
       return CMD_INVALID;
   }
 }
 
 static int command_has_arguments(Command command){
-  return command != CMD_LIST && command != CMD_HELP;
+  return command != CMD_LIST && command != CMD_HELP && command != CMD_QUIT;
 }
 
 /**

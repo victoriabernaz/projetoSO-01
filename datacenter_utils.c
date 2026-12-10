@@ -699,6 +699,9 @@ void process_file(DataCenter *dc, const char *path){
 			case CMD_EMPTY:
 				break;
 
+			case CMD_QUIT:
+				break;
+				
 			case EOC:
 				done = 1;
 				/* datacenter_destroy(&dc); destroy the datacenter and free all allocated memory */

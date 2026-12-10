@@ -119,6 +119,7 @@ int main(int argc, char **argv){
                 fprintf(stderr, "Invalid command.\n");
                 break;
             }
+            case CMD_QUIT:
             case EOC:{
                 running = 0;
                 break; 
