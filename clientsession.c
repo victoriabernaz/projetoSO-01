@@ -18,6 +18,8 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
         char opcode;
         if (read_all(req_fd, &opcode, sizeof(char)) != 0) break; // means client closed the pipe (EOF)
 
+        collect_children(dc);
+
         switch(opcode){
             case OP_DISCONNECT: {
                 running = 0;
