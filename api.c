@@ -233,7 +233,7 @@ int cloudIst_list_vms(void){
             read_all(fd_response, &vm_state, sizeof(vm_state)) != 0) {
             return 1;
         }
-        printf("VM %s (type: %s, client: %d, server: %zu, state_ %s\n)", vm_id, vm_type_id, client_id, server_id, vm_state_to_str(vm_state));
+        printf("VM %s (type: %s, client: %d, server: %zu, state: %s)\n", vm_id, vm_type_id, client_id, server_id, vm_state_to_str(vm_state));
     }
     return 0;
 }
