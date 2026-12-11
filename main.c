@@ -15,45 +15,7 @@
 #include "datacenter_utils.h"
 #include "clientsession.h"
 #include "buffer.h"
-
-typedef struct {
-	DataCenter *dc;
-	PCBuffer *buffer;
-	size_t servers, ram, disk;
-	double cpu;
-} WorkerArgs;
-
-/*
-static void *worker(void *arg) {
-	WorkerArgs *wargs = arg;
-
-	while(1) {
-		ConnectRequest req = buffer_get_request(wargs->buffer); // Blocks until a request is available.
-
-		int req_fd = open(req.request_pipe, O_RDONLY);
-		if (req_fd < 0) {
-			perror("open request pipe");
-			continue;
-		}
-
-		int resp_fd = open(req.response_pipe, O_WRONLY);
-		if (resp_fd < 0) {
-			perror("open response pipe");
-			close(req_fd);
-			continue;
-		}
-
-		if (parse_connect_resp(resp_fd, 0, wargs->servers, wargs->ram, wargs->disk, wargs->cpu) == 0) {
-			client_session(req_fd, resp_fd, req.client_id, wargs->dc);
-		}
-
-		close(req_fd);
-		close(resp_fd);
-	}
-
-	return NULL;
-}
-*/
+#include "worker.h"
 
 int main(int argc, char **argv){
 	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <NUM_CORES> <max_clients> <nome_do_FIFO_de_registo>
@@ -119,11 +81,33 @@ int main(int argc, char **argv){
 
 	signal(SIGPIPE, SIG_IGN); // ignore SIGPIPE to prevent termination when writing to a closed pipe
 
+	PCBuffer buffer;
+	if (buffer_init(&buffer, (int)max_clients) != 0) {
+		perror("Failed to initialize buffer.");
+		unlink(nome_FIFO);
+		datacenter_destroy(&dc);
+		return 1;
+	}
+
+	WorkerArgs wargs = { &dc, &buffer, servers, ram, disk, cpu };
+	pthread_t *threads = malloc(max_clients * sizeof(pthread_t));
+	if (threads == NULL) {
+		perror("malloc");
+		return 1;
+	}
+
+	for (size_t i = 0; i < max_clients; i++) {
+		if (pthread_create(&threads[i], NULL, worker, &wargs) != 0) {
+			perror("pthread_create");
+			return 1;
+		}
+	}
+
 	while (1) {
 		char buffer_registo[MAX_CONNECT_MSG_SIZE];
 		char req_pipe_path[MAX_FIFO_NAME_SIZE];
 		char resp_pipe_path[MAX_FIFO_NAME_SIZE];
-		unsigned int client_id;
+		unsigned int client_id = 0;
 
 		if (read_all(FIFO_registo_fd, buffer_registo, MAX_CONNECT_MSG_SIZE) != 0) {
 			perror("Failed to read from registration FIFO");
@@ -142,8 +126,15 @@ int main(int argc, char **argv){
 		memcpy(resp_pipe_path, buffer_registo + 1 + MAX_FIFO_NAME_SIZE, MAX_FIFO_NAME_SIZE);
 		resp_pipe_path[MAX_FIFO_NAME_SIZE - 1] = '\0';
 
+		ConnectRequest req;
+		memset(&req, 0, sizeof(req));
+		memcpy(req.request_pipe, req_pipe_path, MAX_FIFO_NAME_SIZE);
+		memcpy(req.response_pipe, resp_pipe_path, MAX_FIFO_NAME_SIZE);
+		req.client_id = client_id;
+		buffer_send_request(&buffer, req);
 		memcpy(&client_id, buffer_registo + 1 + 2 * MAX_FIFO_NAME_SIZE, sizeof(unsigned int));
 
+		/*
 		int req_pipe_fd = open(req_pipe_path, O_RDONLY);
 		if (req_pipe_fd < 0) {
 			perror("Failed to open client request pipe");
@@ -167,7 +158,7 @@ int main(int argc, char **argv){
 		client_session(req_pipe_fd, resp_pipe_fd, client_id, &dc);
 
 		close(req_pipe_fd);
-		close(resp_pipe_fd);
+		close(resp_pipe_fd); */
 	}
 
 	int status;

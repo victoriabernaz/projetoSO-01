@@ -6,6 +6,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <pthread.h>
 
 int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *dc) {
     int running = 1;
@@ -46,7 +47,9 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                 vm.input_folder[MAX_PATH_SIZE - 1] = '\0';
                 vm.exec_path[MAX_PATH_SIZE - 1] = '\0';
 
+                pthread_mutex_lock(&dc->lock);
                 result = (char)datacenter_define_VM(dc, &vm);
+                pthread_mutex_unlock(&dc->lock);
                 
                 if (write_all(resp_fd, &result, sizeof(result)) != 0) {
                     running = 0;
@@ -92,7 +95,9 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                 if (!running) break;
 
                 if (possible && !has_reservation) {
+                    pthread_mutex_lock(&dc->lock);
                     result = (char)datacenter_reserve(dc, &res);
+                    pthread_mutex_unlock(&dc->lock);
                     if (result == 0) {
                         has_reservation = 1;
                         memcpy(reservation_id, res.id, MAX_STRING_SIZE);
@@ -119,7 +124,9 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                 }
                 run_id[MAX_STRING_SIZE - 1] = '\0';
 
+                pthread_mutex_lock(&dc->lock);
                 char result = (char)datacenter_execute(dc, run_id);
+                pthread_mutex_unlock(&dc->lock);
                 if (write_all(resp_fd, &result, sizeof(result)) != 0) {
                     running = 0;
                     break;
