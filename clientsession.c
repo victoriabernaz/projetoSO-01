@@ -3,11 +3,14 @@
 #include "datacenter.h"
 #include "io.h"
 #include "datacenter_utils.h"
+#include "timeout.h"
 
 #include <string.h>
 #include <stdlib.h>
 #include <pthread.h>
 #include <sys/types.h>
+#include <string.h>
+#include <stdlib.h>
 
 int client_session(int req_fd, int resp_fd, unsigned int client_id, pid_t client_pid, DataCenter *dc) {
     unsigned int reservation_timeout = 0;
@@ -136,6 +139,22 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, pid_t client
                 if (write_all(resp_fd, &result, sizeof(result)) != 0) {
                     running = 0;
                     break;
+                }
+                if (result == 0 && has_reservation  && reservation_timeout > 0) {
+                    TimeoutArgs *a = malloc(sizeof(TimeoutArgs));
+
+                    if (a != NULL) {
+                        a->dc = dc;
+                        memcpy(a->res_id, run_id, MAX_STRING_SIZE);
+                        a->client_id = client_id;
+                        a->timeout = reservation_timeout;
+                        a->client_pid = client_pid;
+                        pthread_t tid;
+                        if(pthread_create(&tid, NULL, timeout_thread, a) == 0)
+                            pthread_detach(tid);
+                        else
+                            free(a);
+                    }
                 }
                 break;
             }

@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <sys/stat.h>
 #include <signal.h>
+#include <time.h>
 
 #include "io.h"
 #include "parser.h"
@@ -16,6 +17,16 @@
 #include "clientsession.h"
 #include "buffer.h"
 #include "worker.h"
+
+static void *reaper(void *arg) {
+	DataCenter *dc = arg;
+	struct timespec ts = {0, 200000000L};
+	while(1){
+		collect_children(dc);
+		nanosleep(&ts, NULL);
+	}
+	return NULL;
+}
 
 int main(int argc, char **argv){
 	// cloudIST <SERVERS> <RAM> <DISK> <CPU> <NUM_CORES> <max_clients> <nome_do_FIFO_de_registo>
@@ -101,6 +112,12 @@ int main(int argc, char **argv){
 			perror("pthread_create");
 			return 1;
 		}
+	}
+
+	pthread_t rt;
+	if (pthread_create(&rt, NULL, reaper, &dc) != 0) {
+		perror("pthread_create reaper");
+		return 1;
 	}
 
 	while (1) {
