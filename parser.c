@@ -469,7 +469,7 @@ size_t parse_reserve(int fd, Reservation *reservation, size_t max_pairs){
     }
 
     tmp.items_count++;
-
+  }
     // if max_pairs is full, <TIMEOUT> is yet to be read at the end of the line
     if(!has_timeout){
       char token[MAX_STRING_SIZE];
@@ -485,7 +485,8 @@ size_t parse_reserve(int fd, Reservation *reservation, size_t max_pairs){
 
   *reservation = tmp;
   return reservation->items_count;
-}
+  
+} 
 
 int parse_execute(int fd, char *id){
   char delimiter;

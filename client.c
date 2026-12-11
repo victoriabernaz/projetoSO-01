@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <sys/stat.h>
 #include <time.h>
+#include <signal.h>
 
 #include "api.h"
 #include "parser.h"
@@ -15,12 +16,30 @@
 #include "inputfiles.h"
 #include "datacenter_utils.h"
 
+//flag modificada dentro do signal handler
+static volatile sig_atomic_t timed_out = 0;
+
+static void handle_sigusr1(int sig){
+    (void) sig;
+    timed_out = 1;
+}
+
 int main(int argc, char **argv){
     /*client <id_do_cliente> <nome_FIFO_request> <nome_FIFO_response> <nome_do_FIFO_de_registo> [ficheiro_input]*/
 	if (argc != 5 && argc != 6) { // 5 args for stdin, 6 for a file
     	fprintf(stderr, "Usage: %s <id_do_cliente> <nome_FIFO_request> <nome_FIFO_response> <nome_do_FIFO_de_registo> [ficheiro_input]\n", argv[0]);
     	return 1;
   	}
+
+    //register SIDUSR1 handler without SA_RESTART to unlock read or sleep
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handle_sigusr1;
+    sigemptyset(&sa.sa_mask);
+    if(sigaction(SIGUSR1, &sa, NULL) < 0){
+        perror("sigaction");
+        return 1;
+    }
 
     int id;
     char request_pipe[MAX_FIFO_NAME_SIZE];
@@ -126,6 +145,9 @@ int main(int argc, char **argv){
             }
         }
     }
+    //server sent SIGUSR1 by timeout
+    if(timed_out)
+        fprintf(stderr, "Error: reservation exceeded maximum execution time(SIGUSR1 received).\n");
 
     //disconnect and close file
     cloudIst_disconnect();

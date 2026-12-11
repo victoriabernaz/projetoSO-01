@@ -84,17 +84,17 @@ Pessoa A — Protocolo, Parser e Cliente
 
 Tarefa 1 —  Atualizar o protocolo e o buffer (io.h, buffer.h, api.c)
 
-[ ] Adicionar pid_t pid à mensagem de connect no protocolo e à struct ConnectRequest no buffer.h.
-[ ] Atualizar cloudIst_connect() no api.c para enviar getpid() ao servidor.
-[ ] Adicionar unsigned int timeout à struct Reservation (no datacenter.h).
-[ ] Atualizar cloudIst_reserve() no api.c para enviar o campo timeout logo após o cabeçalho/itens da reserva.
+[OK] Adicionar pid_t pid à mensagem de connect no protocolo e à struct ConnectRequest no buffer.h.
+[OK] Atualizar cloudIst_connect() no api.c para enviar getpid() ao servidor.
+[OK] Adicionar unsigned int timeout à struct Reservation (no datacenter.h).
+[OK] Atualizar cloudIst_reserve() no api.c para enviar o campo timeout logo após o cabeçalho/itens da reserva.
 
 Tarefa 2 — Parser e sinal no cliente (parser.c, client.c)
 
-[ ] Atualizar parse_reserve() para ler o argumento adicional <TIMEOUT> (unsigned int) no comando R.   
-[ ] Criar uma flag global volatile sig_atomic_t timed_out = 0; e registar um handler para SIGUSR1 no arranque do cliente (com sigaction ou signal).
-[ ] No handler de SIGUSR1, ativar a flag (ou escrever diretamente com write(STDERR_FILENO, ...) para ser async-signal-safe).
-[ ] No ciclo principal do client.c, verificar se timed_out == 1: imprimir mensagem de erro no stderr, chamar cloudIst_disconnect() e terminar o cliente.   
+[OK] Atualizar parse_reserve() para ler o argumento adicional <TIMEOUT> (unsigned int) no comando R.   
+[OK] Criar uma flag global volatile sig_atomic_t timed_out = 0; e registar um handler para SIGUSR1 no arranque do cliente (com sigaction ou signal).
+[OK] No handler de SIGUSR1, ativar a flag (ou escrever diretamente com write(STDERR_FILENO, ...) para ser async-signal-safe).
+[OK] No ciclo principal do client.c, verificar se timed_out == 1: imprimir mensagem de erro no stderr, chamar cloudIst_disconnect() e terminar o cliente.   
 
 Pessoa B — Servidor, DataCenter e Timeout
 
