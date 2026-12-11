@@ -444,8 +444,18 @@ size_t parse_reserve(int fd, Reservation *reservation, size_t max_pairs){
       return 0;
     }
 
+    //guide format: R <ID> <TIMEOUT> <TYPE> <N> <SERVER> ... (timeout right after the id)
+    if(tmp.items_count == 0 && !has_timeout && delimiter == ' '){
+      size_t first_timeout;
+      if(parse_size_t_arg(token, &first_timeout) == 0 && first_timeout <= UINT_MAX){
+        tmp.timeout = (unsigned int) first_timeout;
+        has_timeout = 1;
+        continue;
+      }
+    }
+
     //if the line ends after this token, then the token is <TIMEOUT>
-    if(delimiter == '\n' || delimiter == '\0'){
+    if(!has_timeout && (delimiter == '\n' || delimiter == '\0')){
       size_t timeout_value;
       if(tmp.items_count == 0 || parse_size_t_arg(token, &timeout_value) != 0 || timeout_value > UINT_MAX){
         cleanup(fd, delimiter);
@@ -463,12 +473,15 @@ size_t parse_reserve(int fd, Reservation *reservation, size_t max_pairs){
       return 0;
     }
 
-    if(read_size_t(fd, &tmp.items[tmp.items_count].server_id, &delimiter) != 0 || delimiter != ' '){
+    if(read_size_t(fd, &tmp.items[tmp.items_count].server_id, &delimiter) != 0 ||
+       (delimiter != ' ' && !(has_timeout && (delimiter == '\n' || delimiter == '\0')))){
       cleanup(fd, delimiter);
       return 0;
     }
 
     tmp.items_count++;
+    if(has_timeout && (delimiter == '\n' || delimiter == '\0'))
+      break;
   }
     // if max_pairs is full, <TIMEOUT> is yet to be read at the end of the line
     if(!has_timeout){
