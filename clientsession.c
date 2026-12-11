@@ -7,8 +7,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <pthread.h>
+#include <sys/types.h>
 
-int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *dc) {
+int client_session(int req_fd, int resp_fd, unsigned int client_id, pid_t client_pid, DataCenter *dc) {
+    unsigned int reservation_timeout = 0;
     int running = 1;
     int has_reservation = 0;
     char reservation_id[MAX_STRING_SIZE];
@@ -92,6 +94,9 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
 
                     if (possible) res.items[i] = item;
                 }
+                if (running && read_all(req_fd, &res.timeout, sizeof(unsigned int)) != 0)
+                    running = 0;
+
                 if (!running) break;
 
                 if (possible && !has_reservation) {
@@ -99,6 +104,7 @@ int client_session(int req_fd, int resp_fd, unsigned int client_id, DataCenter *
                     result = (char)datacenter_reserve(dc, &res);
                     pthread_mutex_unlock(&dc->lock);
                     if (result == 0) {
+                        reservation_timeout = res.timeout;
                         has_reservation = 1;
                         memcpy(reservation_id, res.id, MAX_STRING_SIZE);
                     }

@@ -130,35 +130,10 @@ int main(int argc, char **argv){
 		memset(&req, 0, sizeof(req));
 		memcpy(req.request_pipe, req_pipe_path, MAX_FIFO_NAME_SIZE);
 		memcpy(req.response_pipe, resp_pipe_path, MAX_FIFO_NAME_SIZE);
-		req.client_id = client_id;
 		buffer_send_request(&buffer, req);
-		memcpy(&client_id, buffer_registo + 1 + 2 * MAX_FIFO_NAME_SIZE, sizeof(unsigned int));
-
-		/*
-		int req_pipe_fd = open(req_pipe_path, O_RDONLY);
-		if (req_pipe_fd < 0) {
-			perror("Failed to open client request pipe");
-			continue;
-		}
-		int resp_pipe_fd = open(resp_pipe_path, O_WRONLY);
-		if (resp_pipe_fd < 0) {
-			perror("Failed to open client response pipe");
-			close(req_pipe_fd);
-			continue;
-		}
-		
-		char result = 0;
-		if (parse_connect_resp(resp_pipe_fd, result, servers, ram, disk, cpu) != 0) {
-			fprintf(stderr, "Failed to send connection response to client %u\n", client_id);
-			close(req_pipe_fd);
-			close(resp_pipe_fd);
-			continue;
-		}
-
-		client_session(req_pipe_fd, resp_pipe_fd, client_id, &dc);
-
-		close(req_pipe_fd);
-		close(resp_pipe_fd); */
+		pid_t client_pid;
+		memcpy(&client_pid, buffer_registo + 1 + 2*MAX_FIFO_NAME_SIZE + sizeof(unsigned int), sizeof(pid_t));
+		req.client_id = client_id;
 	}
 
 	int status;

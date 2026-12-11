@@ -1,3 +1,5 @@
+#include <sys/types.h>
+
 #define MAX_STRING_SIZE        40
 #define MAX_PATH_SIZE          1024
 #define MAX_BUFFER_SIZE        4096
@@ -11,7 +13,7 @@
 #define MAX_RESERVATION_VMS    128
 
 #define MAX_FIFO_NAME_SIZE     40 //a contar com o '\0'
-#define MAX_CONNECT_MSG_SIZE   2*MAX_FIFO_NAME_SIZE + 1 + sizeof(unsigned int)
+#define MAX_CONNECT_MSG_SIZE   2*MAX_FIFO_NAME_SIZE + 1 + sizeof(unsigned int) + sizeof(pid_t)
 #define MAX_CONNECT_RESP_SIZE  1 + 3*sizeof(size_t) + sizeof(double)
 
 #define OP_DISCONNECT          2

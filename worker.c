@@ -27,7 +27,7 @@ void *worker(void *arg) {
 		}
 
 		if (parse_connect_resp(resp_fd, 0, wargs->servers, wargs->ram, wargs->disk, wargs->cpu) == 0) {
-			client_session(req_fd, resp_fd, req.client_id, wargs->dc);
+			client_session(req_fd, resp_fd, req.client_id, req.pid, wargs->dc);
 		}
 
 		close(req_fd);

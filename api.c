@@ -76,10 +76,12 @@ int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char
     }
 
     char opcode = OP_CONNECT;
+    pid_t pid = getpid();
     if(write_all(fd_server, &opcode, sizeof(opcode)) != 0 ||
        write_all(fd_server, path_request, sizeof(path_request)) != 0 ||
        write_all(fd_server, path_response, sizeof(path_response)) != 0 ||
-       write_all(fd_server, &client_id, sizeof(client_id)) != 0){
+       write_all(fd_server, &client_id, sizeof(client_id)) != 0 ||
+       write_all(fd_server, &pid, sizeof(pid)) != 0){
 
         close(fd_server);
         cleanup();
@@ -180,6 +182,9 @@ int cloudIst_reserve(Reservation reservation){
             write_all(fd_request, &reservation.items[i].server_id, sizeof(size_t)) != 0) {
             return 1;
         }
+    }
+    if (write_all(fd_request, &reservation.timeout, sizeof(unsigned int)) != 0) {
+        return 1;
     }
     char result;
     if(read_all(fd_response, &result, sizeof(result)) != 0)

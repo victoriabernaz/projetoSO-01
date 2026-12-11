@@ -439,7 +439,7 @@ size_t parse_reserve(int fd, Reservation *reservation, size_t max_pairs){
   while(tmp.items_count < max_pairs){
     char token[MAX_STRING_SIZE];
     //if delimiter == ' ', the token is a pair's vm_type_id
-    if(read_string(fd, token, MAX_STRING_SIZE, &delimiter) != 0 || delimiter != ' '){
+    if(read_string(fd, token, MAX_STRING_SIZE, &delimiter) != 0){
       cleanup(fd, delimiter);
       return 0;
     }
