@@ -434,34 +434,54 @@ size_t parse_reserve(int fd, Reservation *reservation, size_t max_pairs){
 
   // Parse VM type and Number of VMs being reserved pairs.
   tmp.items_count = 0;
+  int has_timeout = 0;
+
   while(tmp.items_count < max_pairs){
-    if(read_string(fd, tmp.items[tmp.items_count].vm_type_id, MAX_STRING_SIZE, &delimiter) != 0 || delimiter != ' '){
+    char token[MAX_STRING_SIZE];
+    //if delimiter == ' ', the token is a pair's vm_type_id
+    if(read_string(fd, token, MAX_STRING_SIZE, &delimiter) != 0 || delimiter != ' '){
       cleanup(fd, delimiter);
       return 0;
     }
 
-    if(read_size_t(fd, &tmp.items[tmp.items_count].amount, &delimiter) != 0){
+    //if the line ends after this token, then the token is <TIMEOUT>
+    if(delimiter == '\n' || delimiter == '\0'){
+      size_t timeout_value;
+      if(tmp.items_count == 0 || parse_size_t_arg(token, &timeout_value) != 0 || timeout_value > UINT_MAX){
+        cleanup(fd, delimiter);
+        return 0;
+      }
+      tmp.timeout = (unsigned int) timeout_value;
+      has_timeout = 1;
+      break;
+    }
+
+    strcpy(tmp.items[tmp.items_count].vm_type_id, token);
+
+    if(read_size_t(fd, &tmp.items[tmp.items_count].amount, &delimiter) != 0 || delimiter != ' '){
       cleanup(fd, delimiter);
       return 0;
     }
 
-    if(read_size_t(fd, &tmp.items[tmp.items_count].server_id, &delimiter) != 0){
+    if(read_size_t(fd, &tmp.items[tmp.items_count].server_id, &delimiter) != 0 || delimiter != ' '){
       cleanup(fd, delimiter);
       return 0;
     }
 
     tmp.items_count++;
 
-    // Check if pairs ended.
-    if(delimiter == '\n' || delimiter == '\0'){
-      break;
+    // if max_pairs is full, <TIMEOUT> is yet to be read at the end of the line
+    if(!has_timeout){
+      char token[MAX_STRING_SIZE];
+      size_t timeout_value;
+      if(read_string(fd, token, MAX_STRING_SIZE, &delimiter) != 0 || (delimiter != '\n' && delimiter != '\0') 
+        || parse_size_t_arg(token, &timeout_value) != 0 || timeout_value > UINT_MAX){
+    
+      cleanup(fd, delimiter);
+      return 0 ;
+      }
+    tmp.timeout = (unsigned int)timeout_value;
     }
-  }
-
-  if (tmp.items_count == max_pairs && delimiter != '\n' && delimiter != '\0') {
-    cleanup(fd, delimiter);
-    return 0;
-  }
 
   *reservation = tmp;
   return reservation->items_count;

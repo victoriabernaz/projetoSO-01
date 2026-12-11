@@ -8,7 +8,7 @@ typedef struct{
     char request_pipe[MAX_FIFO_NAME_SIZE];
     char response_pipe[MAX_FIFO_NAME_SIZE];
     unsigned int client_id;
-    //pid do cliente??
+    pid_t pid;
 
 } ConnectRequest;
 
