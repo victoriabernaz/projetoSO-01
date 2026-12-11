@@ -67,7 +67,8 @@ typedef struct Reservation {
 	size_t num_vms;                                 // Number of VMs in this reservation.
 	ReservationState state;                         // State of the reservation.
 
-    unsigned int timeout;                         // Client that requested the reservation.
+    unsigned int client_id;                         // Client that requested the reservation.
+    unsigned int timeout;
 } Reservation;
 
 typedef struct DataCenter {
