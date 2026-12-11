@@ -147,10 +147,10 @@ int main(int argc, char **argv){
 		memset(&req, 0, sizeof(req));
 		memcpy(req.request_pipe, req_pipe_path, MAX_FIFO_NAME_SIZE);
 		memcpy(req.response_pipe, resp_pipe_path, MAX_FIFO_NAME_SIZE);
-		buffer_send_request(&buffer, req);
-		pid_t client_pid;
-		memcpy(&client_pid, buffer_registo + 1 + 2*MAX_FIFO_NAME_SIZE + sizeof(unsigned int), sizeof(pid_t));
+		memcpy(&client_id, buffer_registo + 1 + 2*MAX_FIFO_NAME_SIZE, sizeof(unsigned int));
+		memcpy(&req.pid, buffer_registo + 1 + 2*MAX_FIFO_NAME_SIZE + sizeof(unsigned int), sizeof(pid_t));
 		req.client_id = client_id;
+		buffer_send_request(&buffer, req);
 	}
 
 	int status;

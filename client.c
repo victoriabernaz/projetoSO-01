@@ -74,7 +74,7 @@ int main(int argc, char **argv){
 
     //read commands up until EOC
     int running = 1;
-    while(running){
+    while(running && !timed_out){
         Command cmd = get_next_command(input_fd);
 
         switch(cmd){

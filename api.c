@@ -45,7 +45,7 @@ static void cleanup(void){
 
 int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char const *server_pipe_path, unsigned int client_id) {
 
-    if(server_pipe_path == NULL || resp_pipe_path == NULL || server_pipe_path == NULL)
+    if(req_pipe_path == NULL || resp_pipe_path == NULL || server_pipe_path == NULL)
         return 1;
 
     if (strlen(req_pipe_path) >= MAX_FIFO_NAME_SIZE || strlen(resp_pipe_path) >= MAX_FIFO_NAME_SIZE) {
@@ -75,14 +75,18 @@ int cloudIst_connect(char const *req_pipe_path, char const *resp_pipe_path, char
         return 1; 
     }
 
-    char opcode = OP_CONNECT;
+    //the whole connect message must go in a single write() (<= PIPE_BUF) so that
+    //concurrent clients cannot interleave their messages on the registration FIFO
+    char msg[MAX_CONNECT_MSG_SIZE];
+    size_t off = 0;
     pid_t pid = getpid();
-    if(write_all(fd_server, &opcode, sizeof(opcode)) != 0 ||
-       write_all(fd_server, path_request, sizeof(path_request)) != 0 ||
-       write_all(fd_server, path_response, sizeof(path_response)) != 0 ||
-       write_all(fd_server, &client_id, sizeof(client_id)) != 0 ||
-       write_all(fd_server, &pid, sizeof(pid)) != 0){
-
+    memset(msg, 0, sizeof(msg));
+    msg[off++] = OP_CONNECT;
+    memcpy(msg + off, path_request, MAX_FIFO_NAME_SIZE);  off += MAX_FIFO_NAME_SIZE;
+    memcpy(msg + off, path_response, MAX_FIFO_NAME_SIZE); off += MAX_FIFO_NAME_SIZE;
+    memcpy(msg + off, &client_id, sizeof(client_id));     off += sizeof(client_id);
+    memcpy(msg + off, &pid, sizeof(pid));
+    if (write_all(fd_server, msg, sizeof(msg)) != 0) {
         close(fd_server);
         cleanup();
         return 1;

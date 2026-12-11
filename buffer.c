@@ -1,4 +1,3 @@
-//FALTA ATUALIZAR MAKEFILE
 
 #include <stdlib.h>
 #include "buffer.h"
